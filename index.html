@@ -174,6 +174,17 @@ input[type=date] {
 .time-unit strong { display:block; color:var(--text); font-size:31px; line-height:1.04; letter-spacing:-.055em; font-weight:660; font-variant-numeric:tabular-nums; }
 .time-unit span { display:block; margin-top:5px; color:var(--muted); font-size:9px; font-weight:650; letter-spacing:.1em; text-transform:uppercase; }
 .time-sep { padding-bottom:12px; color:var(--line); }
+.smart-focus-card { display:grid; gap:11px; padding:17px 20px; margin:0 0 16px; border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--surface); box-shadow:var(--shadow); animation:section-enter .34s ease both; }
+.smart-focus-heading { display:flex; align-items:center; gap:9px; margin:0; color:var(--text); font-size:14px; font-weight:680; letter-spacing:-.025em; }
+.smart-focus-heading .live-dot { width:6px; height:6px; }
+.smart-focus-content { min-width:0; display:flex; align-items:center; justify-content:space-between; gap:20px; }
+.smart-focus-main { min-width:0; display:grid; gap:5px; }
+.smart-focus-name { overflow-wrap:anywhere; color:var(--text); font-size:16px; line-height:1.3; font-weight:680; letter-spacing:-.035em; }
+.smart-focus-meta { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.smart-focus-reason { color:var(--muted); font-size:11px; line-height:1.45; }
+.smart-focus-actions { display:flex; flex:none; align-items:center; justify-content:flex-end; gap:8px; }
+.smart-focus-actions .btn { min-height:36px; white-space:nowrap; font-size:11px; }
+.smart-focus-empty { color:var(--muted); font-size:12px; line-height:1.5; }
 .layout { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:start; }
 .card { min-width:0; border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--surface); box-shadow:var(--shadow); }
 .focus-card { padding:22px 26px 24px; scroll-margin-top:calc(env(safe-area-inset-top,0px) + 18px); }
@@ -425,6 +436,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
   .task-due-row { grid-column:1/-1; }
   .task-item { grid-template-columns:20px minmax(0,1fr); gap:9px; }
   .task-actions { grid-column:2; justify-content:flex-start; }
+  .smart-focus-card { padding:15px 16px; }
 }
 @media (max-width:600px) {
   .shell { width:calc(100% - 28px); padding:max(28px,calc(env(safe-area-inset-top,0px) + 12px)) 0 max(38px,calc(env(safe-area-inset-bottom,0px) + 12px)); }
@@ -453,6 +465,11 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
   .focus-card,.tasks-card { padding:16px; border-radius:16px; }
   .section-head { align-items:flex-start; }
   .section-title { font-size:16px; }
+  .smart-focus-content { align-items:stretch; flex-direction:column; gap:10px; }
+  .smart-focus-name { font-size:15px; }
+  .smart-focus-actions { justify-content:flex-start; flex-wrap:wrap; }
+  .smart-focus-actions .btn { flex:1 1 auto; }
+  .smart-focus-actions .smart-focus-alt { flex:0 0 auto; }
   .timer-head-tools,.task-head-actions { gap:5px; }
   .session-count { font-size:10px; padding:5px 8px; }
   .history-btn,.export-btn { min-height:32px; padding:6px 8px; font-size:10px; }
@@ -547,6 +564,11 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         <div class="time-unit"><strong id="minutesLeft">00</strong><span>минут</span></div><span class="time-sep">:</span>
         <div class="time-unit"><strong id="secondsLeft">00</strong><span>секунд</span></div>
       </div>
+    </section>
+
+    <section class="smart-focus-card" aria-labelledby="smartFocusHeading">
+      <h2 class="smart-focus-heading" id="smartFocusHeading"><span class="live-dot" aria-hidden="true"></span>На чём сфокусироваться сейчас?</h2>
+      <div class="smart-focus-content" id="smartFocusContent" aria-live="polite"></div>
     </section>
 
     <div class="layout">
@@ -678,6 +700,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
       };
       let state = { eventName:'Подготовка к важному дню', eventDate:defaultDeadline(), theme:'dark', tasks:[], focusId:null, taskFilters:{period:'all',subject:'all',status:'all',sort:'urgency'}, sessionDay:todayKey(), sessions:0, sessionHistory:[], timerMode:'study', timerDurations:{...DEFAULT_DURATIONS}, timerRemaining:DEFAULT_DURATIONS.study * 60, timerEndsAt:null, timerRunning:false };
+      let smartFocusTaskId = null;
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
         if (saved && typeof saved === 'object') state = { ...state, ...saved, tasks:Array.isArray(saved.tasks) ? saved.tasks : [] };
@@ -746,6 +769,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       updateCountdown(); setInterval(updateCountdown, 1000);
 
       function renderTasks() {
+        renderSmartFocus();
         const list = $('#taskList');
         const today = todayKey(), weekEnd = new Date(today + 'T00:00:00');
         weekEnd.setDate(weekEnd.getDate() + 6);
@@ -792,9 +816,9 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           const editButton = document.createElement('button'); editButton.type = 'button'; editButton.className = 'edit-task-btn'; editButton.textContent = 'Изменить'; editButton.setAttribute('aria-label', 'Изменить задачу');
           row.querySelector('.task-actions').prepend(editButton);
           editButton.addEventListener('click', () => openTaskEditor(task));
-          row.querySelector('.check').addEventListener('change', (event) => { task.done = event.target.checked; if (task.done && state.focusId === task.id) state.focusId = null; persist(); renderTasks(); renderFocus(); });
+          row.querySelector('.check').addEventListener('change', (event) => { task.done = event.target.checked; smartFocusTaskId = null; if (task.done && state.focusId === task.id) state.focusId = null; persist(); renderTasks(); renderFocus(); });
           row.querySelector('.focus-task-btn').addEventListener('click', () => { state.focusId = task.id; persist(); renderFocus(); $('#timerHeading').scrollIntoView({ behavior:'smooth', block:'center' }); });
-          row.querySelector('.delete-btn').addEventListener('click', () => { state.tasks = state.tasks.filter(item => item.id !== task.id); if (state.focusId === task.id) state.focusId = null; persist(); renderTasks(); renderFocus(); });
+          row.querySelector('.delete-btn').addEventListener('click', () => { state.tasks = state.tasks.filter(item => item.id !== task.id); smartFocusTaskId = null; if (state.focusId === task.id) state.focusId = null; persist(); renderTasks(); renderFocus(); });
         });
       }
       function renderHistory() {
@@ -857,6 +881,63 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         return [...tasks].sort((a,b) => Number(!!a.done) - Number(!!b.done)
           || compare(a,b) || (Number(b.created) || 0) - (Number(a.created) || 0));
       }
+      function getSmartRecommendations() {
+        const today = todayKey();
+        const weekEnd = new Date(today + 'T00:00:00');
+        weekEnd.setDate(weekEnd.getDate() + 6);
+        const weekEndKey = dateKey(weekEnd);
+        const deadlineScore = { 0:110, 1:90, 2:75, 3:55, 4:30, 5:0 };
+        const priorityScore = { low:0, normal:10, high:28, critical:42 };
+        return state.tasks.filter(task => !task.done).map(task => {
+          const dueDate = typeof task.dueDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(task.dueDate) ? task.dueDate : '';
+          const category = dueCategory(dueDate, today, weekEndKey);
+          const priority = normalizeTaskPriority(task.priority);
+          const urgent = task.urgent === true;
+          const score = deadlineScore[category] + priorityScore[priority] + (urgent ? 20 : 0);
+          return { task, category, priority, urgent, score, dueDate };
+        }).sort((a,b) => b.score - a.score
+          || (a.dueDate || '9999-12-31').localeCompare(b.dueDate || '9999-12-31')
+          || (Number(a.task.created) || 0) - (Number(b.task.created) || 0)
+          || String(a.task.id).localeCompare(String(b.task.id)));
+      }
+      function getSmartFocusReason(recommendation, hasOtherTasks) {
+        const { category, priority, urgent, dueDate } = recommendation;
+        if (category === 0) return 'Срок выполнения этой задачи уже истёк.';
+        if (category === 1) return 'Эту задачу необходимо выполнить сегодня.';
+        if (category === 2) return 'Срок выполнения — завтра.';
+        if (priority === 'critical') return dueDate ? 'Критический приоритет и ближайший срок.' : 'У этой задачи критический приоритет.';
+        if (priority === 'high') return category <= 3 ? 'Высокий приоритет и приближающийся срок.' : 'У этой задачи высокий приоритет.';
+        if (urgent) return 'Ты отметил эту задачу как срочную.';
+        if (category === 3) return 'Срок этой задачи — на этой неделе.';
+        return hasOtherTasks ? 'Это одна из наиболее важных оставшихся задач.' : 'Это следующая задача в твоём учебном плане.';
+      }
+      function renderSmartFocus() {
+        const content = $('#smartFocusContent');
+        const recommendations = getSmartRecommendations();
+        if (!recommendations.length) {
+          smartFocusTaskId = null;
+          content.innerHTML = `<div class="smart-focus-empty">${state.tasks.length ? 'Все задачи выполнены. Отличная работа!' : 'Добавь учебную задачу, чтобы получить рекомендацию.'}</div>`;
+          return;
+        }
+        let selectedIndex = recommendations.findIndex(item => item.task.id === smartFocusTaskId);
+        if (selectedIndex < 0) { selectedIndex = 0; smartFocusTaskId = recommendations[0].task.id; }
+        const recommendation = recommendations[selectedIndex];
+        const task = recommendation.task;
+        const today = todayKey(), weekEnd = new Date(today + 'T00:00:00');
+        weekEnd.setDate(weekEnd.getDate() + 6);
+        const reason = getSmartFocusReason(recommendation, recommendations.length > 1);
+        content.innerHTML = `<div class="smart-focus-main">
+          <strong class="smart-focus-name">${escapeHtml(task.name)}</strong>
+          <div class="smart-focus-meta"><span class="tag">${escapeHtml(task.subject || 'Без предмета')}</span>${getPriorityBadge(recommendation.priority)}${getDueBadge({ ...task, dueDate:recommendation.dueDate }, today, dateKey(weekEnd))}</div>
+          <span class="smart-focus-reason">${escapeHtml(reason)}</span>
+        </div>
+        <div class="smart-focus-actions"><button class="btn btn-primary" id="startSmartFocus" type="button">Начать фокус-сессию</button>${recommendations.length > 1 ? '<button class="btn smart-focus-alt" id="nextSmartFocus" type="button">Предложить другую задачу</button>' : ''}</div>`;
+        $('#nextSmartFocus')?.addEventListener('click', () => {
+          smartFocusTaskId = recommendations[(selectedIndex + 1) % recommendations.length].task.id;
+          renderSmartFocus();
+        });
+        $('#startSmartFocus').addEventListener('click', startRecommendedFocus);
+      }
       function getDueBadge(task, today, weekEnd) {
         const value = task.dueDate;
         if (!value) return '<span class="due-date">Без срока</span>';
@@ -902,7 +983,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         task.dueDate = $('#editTaskDue').value || null;
         task.urgent = $('#editTaskUrgent').checked;
         task.priority = normalizeTaskPriority($('#editTaskPriority').value);
-        persist(); $('#taskEditDialog').close(); renderTasks(); renderFocus();
+        smartFocusTaskId = null; persist(); $('#taskEditDialog').close(); renderTasks(); renderFocus();
       });
       $('#cancelTaskEdit').addEventListener('click', () => $('#taskEditDialog').close());
       $('#closeTaskEdit').addEventListener('click', () => $('#taskEditDialog').close());
@@ -914,7 +995,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         event.preventDefault();
         const input = $('#taskInput'), dueInput = $('#taskDueDate'), name = input.value.trim(); if (!name) return;
         state.tasks.push({ id: (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`, name, subject:$('#taskSubject').value, dueDate:dueInput.value || null, priority:normalizeTaskPriority($('#taskPriority').value), urgent:$('#urgentInput').checked, done:false, created:Date.now() });
-        input.value = ''; resizeTaskInput(); dueInput.value = ''; $('#taskPriority').value = 'normal'; $('#urgentInput').checked = false; persist(); renderTasks(); input.focus();
+        smartFocusTaskId = null; input.value = ''; resizeTaskInput(); dueInput.value = ''; $('#taskPriority').value = 'normal'; $('#urgentInput').checked = false; persist(); renderTasks(); input.focus();
       });
       function syncTaskFilters() {
         document.querySelectorAll('[data-task-period]').forEach(button => {
@@ -951,6 +1032,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         const day = todayKey();
         if (day !== renderedTaskDay) {
           renderedTaskDay = day;
+          smartFocusTaskId = null;
           renderTasks();
         }
       }, 30000);
@@ -1103,6 +1185,27 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         } else finishTimer();
       } else { state.timerRunning = false; state.timerEndsAt = null; }
       paintTimer();
+      function startRecommendedFocus() {
+        const recommendations = getSmartRecommendations();
+        const recommendation = recommendations.find(item => item.task.id === smartFocusTaskId) || recommendations[0];
+        if (!recommendation) { renderSmartFocus(); return; }
+        const task = recommendation.task;
+        if (interval && state.focusId !== task.id) {
+          const question = mode === 'study'
+            ? 'Таймер уже идёт. Переключить текущую задачу в фокусе, не сбрасывая сессию?'
+            : 'Сейчас идёт отдых. Выбрать задачу для следующей сессии, не прерывая отдых?';
+          if (!window.confirm(question)) return;
+        }
+        state.focusId = task.id;
+        persist(); renderFocus();
+        $('#timerHeading').scrollIntoView({ behavior:'smooth', block:'center' });
+        if (interval) {
+          if (mode === 'break') $('#timerNote').textContent = 'Задача выбрана. Учебная сессия начнётся после отдыха.';
+          return;
+        }
+        if (mode !== 'study') document.querySelector('.mode-btn[data-mode="study"]').click();
+        startPause.click();
+      }
     })();
   </script>
   <script>
