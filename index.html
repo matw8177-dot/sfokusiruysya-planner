@@ -276,7 +276,8 @@ input[type=date] {
 .field:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
 .field::placeholder { color:var(--muted); opacity:.82; }
 select.field { cursor:pointer; }
-.task-subject { grid-column:2; min-width:0; display:grid; gap:5px; color:var(--muted); font-size:11px; font-weight:650; }
+.task-subject { grid-column:1; min-width:0; display:grid; gap:5px; color:var(--muted); font-size:11px; font-weight:650; }
+.task-priority { grid-column:2; min-width:0; display:grid; gap:5px; color:var(--muted); font-size:11px; font-weight:650; }
 .task-due-row { grid-column:3/5; min-width:0; display:grid; gap:5px; color:var(--muted); font-size:11px; font-weight:650; }
 .task-due-label { display:block; min-width:0; }
 .task-due-controls {
@@ -341,7 +342,7 @@ select.field { cursor:pointer; }
 .task-name { min-width:0; overflow-wrap:anywhere; white-space:normal; font-weight:620; font-size:13px; line-height:1.4; }
 .done .task-name { text-decoration:line-through; color:var(--muted); }
 .task-meta { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:5px; min-width:0; }
-.tag,.task-status,.urgent,.due-date {
+.tag,.task-status,.urgent,.due-date,.priority-badge {
   display:inline-flex; align-items:center; max-width:min(220px,55vw); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
   border-radius:6px; padding:3px 7px; font-size:10px; line-height:1.3; font-weight:650;
 }
@@ -352,6 +353,10 @@ select.field { cursor:pointer; }
 .due-date { color:var(--muted); background:var(--surface-soft); border:1px solid var(--line); }
 .due-date.soon { color:var(--warm); background:var(--warm-soft); border-color:color-mix(in srgb,var(--warm) 30%,var(--line)); }
 .due-date.overdue { color:var(--danger); background:var(--danger-soft); border-color:color-mix(in srgb,var(--danger) 24%,var(--line)); }
+.priority-badge { border:1px solid var(--line); color:var(--muted); background:var(--surface-soft); }
+.priority-badge.high { color:var(--warm); background:var(--warm-soft); border-color:color-mix(in srgb,var(--warm) 24%,var(--line)); }
+.priority-badge.critical { color:var(--danger); background:var(--danger-soft); border-color:color-mix(in srgb,var(--danger) 24%,var(--line)); }
+.priority-badge.low { opacity:.82; }
 .task-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:5px; min-width:0; }
 .focus-task-btn,.edit-task-btn {
   min-height:34px; cursor:pointer; border:1px solid var(--line); background:var(--surface);
@@ -407,15 +412,16 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
   .modes { align-self:auto; }
   .timer-settings { width:min(100%,360px); grid-template-columns:1fr 1fr; }
   .clock { width:224px; }
-  .task-form { grid-template-columns:minmax(0,1fr) minmax(170px,.8fr) 52px; }
+  .task-form { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .task-subject { grid-column:1; }
-  .task-due-row { grid-column:2/4; }
+  .task-priority { grid-column:2; }
+  .task-due-row { grid-column:1/-1; }
 }
 @media (max-width:760px) {
   .shell { width:calc(100% - 36px); }
   .focus-card,.tasks-card { padding:19px; }
-  .task-form { grid-template-columns:minmax(0,1fr) 48px; }
-  .task-entry-field,.task-subject { grid-column:1/-1; }
+  .task-form { grid-template-columns:minmax(0,1fr); }
+  .task-entry-field,.task-subject,.task-priority { grid-column:1/-1; }
   .task-due-row { grid-column:1/-1; }
   .task-item { grid-template-columns:20px minmax(0,1fr); gap:9px; }
   .task-actions { grid-column:2; justify-content:flex-start; }
@@ -458,7 +464,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
   .task-overview { margin-top:11px; }
   .task-form { grid-template-columns:minmax(0,1fr); gap:10px; }
   .task-form > * { min-width:0; max-width:100%; }
-  .task-entry-field,.task-subject { grid-column:1/-1; }
+  .task-entry-field,.task-subject,.task-priority { grid-column:1/-1; }
   .task-due-row { grid-column:1/-1; }
   .urgent-toggle { margin-top:8px; min-height:34px; }
   .task-filters { grid-template-columns:1fr; gap:8px; }
@@ -602,6 +608,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
               <option>Черчение</option><option>Кружок</option><option>Другое</option>
             </optgroup>
           </select></label>
+          <label class="task-priority" for="taskPriority"><span>Приоритет</span><select class="field" id="taskPriority"><option value="low">Низкий</option><option value="normal" selected>Обычный</option><option value="high">Высокий</option><option value="critical">Критический</option></select></label>
           <div class="task-due-row"><label class="task-due-label" for="taskDueDate">Срок выполнения (необязательно)</label><div class="task-due-controls"><input id="taskDueDate" type="date"><button class="add-btn" type="submit" aria-label="Добавить задачу">+</button></div></div>
         </form>
         <label class="urgent-toggle"><input type="checkbox" id="urgentInput"> Отметить как срочную</label>
@@ -613,6 +620,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           </div>
           <label class="filter-field" for="taskSubjectFilter"><span>Предмет</span><select class="field" id="taskSubjectFilter"><option value="all">Все предметы</option></select></label>
           <label class="filter-field" for="taskStatusFilter"><span>Статус</span><select class="field" id="taskStatusFilter"><option value="all">Любой статус</option><option value="open">В работе</option><option value="overdue">Просрочено</option><option value="done">Выполнено</option><option value="urgent">Срочно</option></select></label>
+          <label class="filter-field" for="taskSort"><span>Сортировка</span><select class="field" id="taskSort"><option value="urgency">Сначала срочные</option><option value="deadline">Ближайший срок</option><option value="priority">Высокий приоритет</option><option value="created">Сначала новые</option></select></label>
         </div>
         <ul class="task-list" id="taskList"></ul>
         <dialog class="task-dialog" id="taskEditDialog">
@@ -620,6 +628,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
             <div class="dialog-head"><h3>Изменить задачу</h3><button class="delete-btn" id="closeTaskEdit" type="button" aria-label="Закрыть">×</button></div>
             <label class="task-subject" for="editTaskName"><span>Задача</span><input class="field" id="editTaskName" maxlength="120" required></label>
             <label class="task-subject" for="editTaskSubject"><span>Предмет</span><select class="field" id="editTaskSubject"></select></label>
+            <label class="task-subject" for="editTaskPriority"><span>Приоритет</span><select class="field" id="editTaskPriority"><option value="low">Низкий</option><option value="normal">Обычный</option><option value="high">Высокий</option><option value="critical">Критический</option></select></label>
             <label class="task-due" for="editTaskDue"><span>Срок выполнения (необязательно)</span><input id="editTaskDue" type="date"></label>
             <label class="urgent-toggle"><input type="checkbox" id="editTaskUrgent"> Отметить как срочную</label>
             <div class="dialog-actions"><button class="btn" id="cancelTaskEdit" type="button">Отмена</button><button class="btn btn-primary" type="submit">Сохранить</button></div>
@@ -649,6 +658,10 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
     (() => {
       const STORAGE_KEY = 'sfokusiruysya-planner-v1';
       const DEFAULT_DURATIONS = { study:25, break:5 };
+      const TASK_PRIORITY_LABELS = { low:'Низкий', normal:'Обычный', high:'Высокий', critical:'Критический' };
+      const TASK_SORT_OPTIONS = ['urgency','deadline','priority','created'];
+      const normalizeTaskPriority = value => Object.hasOwn(TASK_PRIORITY_LABELS, value) ? value : 'normal';
+      const priorityRank = value => ({ low:0, normal:1, high:2, critical:3 })[normalizeTaskPriority(value)];
       const MAX_DURATION_MINUTES = Math.floor(Number.MAX_SAFE_INTEGER / 60000);
       const normalizeDuration = (value, mode) => {
         const number = Number(value);
@@ -664,7 +677,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         const d = new Date(); d.setDate(d.getDate() + 14);
         return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
       };
-      let state = { eventName:'Подготовка к важному дню', eventDate:defaultDeadline(), theme:'dark', tasks:[], focusId:null, taskFilters:{period:'all',subject:'all',status:'all'}, sessionDay:todayKey(), sessions:0, sessionHistory:[], timerMode:'study', timerDurations:{...DEFAULT_DURATIONS}, timerRemaining:DEFAULT_DURATIONS.study * 60, timerEndsAt:null, timerRunning:false };
+      let state = { eventName:'Подготовка к важному дню', eventDate:defaultDeadline(), theme:'dark', tasks:[], focusId:null, taskFilters:{period:'all',subject:'all',status:'all',sort:'urgency'}, sessionDay:todayKey(), sessions:0, sessionHistory:[], timerMode:'study', timerDurations:{...DEFAULT_DURATIONS}, timerRemaining:DEFAULT_DURATIONS.study * 60, timerEndsAt:null, timerRunning:false };
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
         if (saved && typeof saved === 'object') state = { ...state, ...saved, tasks:Array.isArray(saved.tasks) ? saved.tasks : [] };
@@ -674,7 +687,8 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       state.taskFilters = {
         period:['all','today','week'].includes(savedTaskFilters.period) ? savedTaskFilters.period : 'all',
         subject:typeof savedTaskFilters.subject === 'string' ? savedTaskFilters.subject : 'all',
-        status:['all','open','overdue','done','urgent'].includes(savedTaskFilters.status) ? savedTaskFilters.status : 'all'
+        status:['all','open','overdue','done','urgent'].includes(savedTaskFilters.status) ? savedTaskFilters.status : 'all',
+        sort:TASK_SORT_OPTIONS.includes(savedTaskFilters.sort) ? savedTaskFilters.sort : 'urgency'
       };
       state.sessionHistory = Array.isArray(state.sessionHistory) ? state.sessionHistory.slice(-500) : [];
       state.timerDurations = {
@@ -733,11 +747,12 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
 
       function renderTasks() {
         const list = $('#taskList');
-        const sorted = [...state.tasks].sort((a,b) => Number(a.done)-Number(b.done) || (a.dueDate || '9999-12-31').localeCompare(b.dueDate || '9999-12-31') || Number(b.urgent)-Number(a.urgent) || b.created-a.created);
         const today = todayKey(), weekEnd = new Date(today + 'T00:00:00');
         weekEnd.setDate(weekEnd.getDate() + 6);
+        const weekEndKey = dateKey(weekEnd);
+        const sorted = sortTasks(state.tasks, state.taskFilters.sort, today, weekEndKey);
         const visible = sorted.filter(task => {
-          const filters = state.taskFilters, weekEndKey = dateKey(weekEnd);
+          const filters = state.taskFilters;
           if (filters.period === 'today' && task.dueDate !== today) return false;
           if (filters.period === 'week' && (!task.dueDate || task.dueDate < today || task.dueDate > weekEndKey)) return false;
           if (filters.subject !== 'all' && task.subject !== filters.subject) return false;
@@ -769,7 +784,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         }
         list.innerHTML = visible.map(task => `<li class="task-item ${task.done ? 'done' : ''}" data-id="${escapeHtml(task.id)}">
           <input class="check" type="checkbox" aria-label="Отметить выполненной" ${task.done ? 'checked' : ''}>
-          <div class="task-copy"><div class="task-name">${escapeHtml(task.name)}</div><div class="task-meta"><span class="tag">${escapeHtml(task.subject)}</span><span class="task-status ${task.done ? 'done' : 'open'}">${task.done ? 'Выполнено' : 'В работе'}</span>${task.urgent && !task.done ? '<span class="urgent">Срочно</span>' : ''}${getDueBadge(task.dueDate)}</div></div>
+          <div class="task-copy"><div class="task-name">${escapeHtml(task.name)}</div><div class="task-meta"><span class="tag">${escapeHtml(task.subject)}</span><span class="task-status ${task.done ? 'done' : 'open'}">${task.done ? 'Выполнено' : 'В работе'}</span>${task.urgent && !task.done ? '<span class="urgent">Срочно</span>' : ''}${getPriorityBadge(task.priority)}${getDueBadge(task, today, weekEndKey)}</div></div>
           <div class="task-actions"><button class="focus-task-btn" type="button">Взять в фокус</button><button class="delete-btn" type="button" aria-label="Удалить задачу">×</button></div>
         </li>`).join('');
         list.querySelectorAll('.task-item').forEach(row => {
@@ -809,23 +824,53 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       $('#closeHistory').addEventListener('click', () => $('#historyDialog').close());
       $('#closeHistoryDone').addEventListener('click', () => $('#historyDialog').close());
       $('#exportTasks').addEventListener('click', () => {
-        const rows = [['Задача','Предмет','Срок','Срочно','Выполнено'],...state.tasks.map(task => [task.name,task.subject,task.dueDate || '',task.urgent ? 'Да' : 'Нет',task.done ? 'Да' : 'Нет'])];
+        const rows = [['Задача','Предмет','Срок','Срочно','Выполнено','Приоритет'],...state.tasks.map(task => [task.name,task.subject,task.dueDate || '',task.urgent ? 'Да' : 'Нет',task.done ? 'Да' : 'Нет', TASK_PRIORITY_LABELS[normalizeTaskPriority(task.priority)]])];
         const csv = rows.map(row => row.map(value => '"' + String(value).replace(/"/g,'""') + '"').join(';')).join('\r\n');
         const blob = new Blob(['\uFEFF' + csv],{type:'text/csv;charset=utf-8'});
         const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'учебные-задачи-' + todayKey() + '.csv'; link.click();
         setTimeout(() => URL.revokeObjectURL(link.href),1000);
       });
-      function getDueBadge(value) {
-        if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return '';
-        const due = new Date(`${value}T00:00:00`);
-        if (Number.isNaN(due.getTime())) return '';
-        const today = new Date(); today.setHours(0,0,0,0);
-        const days = Math.round((due.getTime() - today.getTime()) / 86400000);
+      function getPriorityBadge(value) {
+        const priority = normalizeTaskPriority(value);
+        return `<span class="priority-badge ${priority}">Приоритет: ${TASK_PRIORITY_LABELS[priority]}</span>`;
+      }
+      function dueCategory(value, today, weekEnd) {
+        if (!value) return 5;
+        if (value < today) return 0;
+        if (value === today) return 1;
+        const tomorrow = new Date(today + 'T00:00:00');
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        if (value === dateKey(tomorrow)) return 2;
+        return value <= weekEnd ? 3 : 4;
+      }
+      function sortTasks(tasks, mode, today, weekEnd) {
+        const byDate = (a,b) => (a.dueDate || '9999-12-31').localeCompare(b.dueDate || '9999-12-31');
+        const byPriority = (a,b) => priorityRank(b.priority) - priorityRank(a.priority);
+        const byUrgency = (a,b) => dueCategory(a.dueDate, today, weekEnd) - dueCategory(b.dueDate, today, weekEnd)
+          || Number(!!b.urgent) - Number(!!a.urgent);
+        const compare = {
+          urgency: (a,b) => byUrgency(a,b) || byPriority(a,b) || byDate(a,b),
+          deadline: (a,b) => byDate(a,b) || byPriority(a,b),
+          priority: (a,b) => byPriority(a,b) || byDate(a,b),
+          created: () => 0
+        }[mode];
+        return [...tasks].sort((a,b) => Number(!!a.done) - Number(!!b.done)
+          || compare(a,b) || (Number(b.created) || 0) - (Number(a.created) || 0));
+      }
+      function getDueBadge(task, today, weekEnd) {
+        const value = task.dueDate;
+        if (!value) return '<span class="due-date">Без срока</span>';
+        const due = new Date(value + 'T00:00:00');
+        if (Number.isNaN(due.getTime())) return '<span class="due-date">Без срока</span>';
         const shortDate = new Intl.DateTimeFormat('ru-RU', { day:'numeric', month:'short' }).format(due).replace(/\.$/, '');
-        if (days < 0) return `<span class="due-date overdue">Просрочено · ${escapeHtml(shortDate)}</span>`;
-        if (days === 0) return '<span class="due-date soon">Сегодня</span>';
-        if (days === 1) return '<span class="due-date soon">Завтра</span>';
-        if (days <= 3) return `<span class="due-date soon">Скоро · ${escapeHtml(shortDate)}</span>`;
+        if (!task.done) {
+          switch (dueCategory(value, today, weekEnd)) {
+            case 0: return `<span class="due-date overdue">Просрочено · ${escapeHtml(shortDate)}</span>`;
+            case 1: return '<span class="due-date soon">Сегодня</span>';
+            case 2: return '<span class="due-date soon">Завтра</span>';
+            case 3: return `<span class="due-date soon">На неделе · ${escapeHtml(shortDate)}</span>`;
+          }
+        }
         return `<span class="due-date">${escapeHtml(shortDate)}</span>`;
       }
       function renderFocus() {
@@ -844,6 +889,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         $('#editTaskName').value = task.name;
         subjectSelect.value = task.subject;
         $('#editTaskDue').value = task.dueDate || '';
+        $('#editTaskPriority').value = normalizeTaskPriority(task.priority);
         $('#editTaskUrgent').checked = !!task.urgent;
         $('#taskEditDialog').showModal();
       }
@@ -855,6 +901,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         task.subject = $('#editTaskSubject').value;
         task.dueDate = $('#editTaskDue').value || null;
         task.urgent = $('#editTaskUrgent').checked;
+        task.priority = normalizeTaskPriority($('#editTaskPriority').value);
         persist(); $('#taskEditDialog').close(); renderTasks(); renderFocus();
       });
       $('#cancelTaskEdit').addEventListener('click', () => $('#taskEditDialog').close());
@@ -866,8 +913,8 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       $('#taskForm').addEventListener('submit', (event) => {
         event.preventDefault();
         const input = $('#taskInput'), dueInput = $('#taskDueDate'), name = input.value.trim(); if (!name) return;
-        state.tasks.push({ id: (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`, name, subject:$('#taskSubject').value, dueDate:dueInput.value || null, urgent:$('#urgentInput').checked, done:false, created:Date.now() });
-        input.value = ''; resizeTaskInput(); dueInput.value = ''; $('#urgentInput').checked = false; persist(); renderTasks(); input.focus();
+        state.tasks.push({ id: (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`, name, subject:$('#taskSubject').value, dueDate:dueInput.value || null, priority:normalizeTaskPriority($('#taskPriority').value), urgent:$('#urgentInput').checked, done:false, created:Date.now() });
+        input.value = ''; resizeTaskInput(); dueInput.value = ''; $('#taskPriority').value = 'normal'; $('#urgentInput').checked = false; persist(); renderTasks(); input.focus();
       });
       function syncTaskFilters() {
         document.querySelectorAll('[data-task-period]').forEach(button => {
@@ -876,9 +923,10 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         });
         $('#taskSubjectFilter').value = state.taskFilters.subject;
         $('#taskStatusFilter').value = state.taskFilters.status;
+        $('#taskSort').value = state.taskFilters.sort;
       }
       function resetTaskFilters() {
-        state.taskFilters = { period:'all', subject:'all', status:'all' };
+        state.taskFilters = { period:'all', subject:'all', status:'all', sort:state.taskFilters.sort };
         syncTaskFilters(); persist(); renderTasks();
       }
       const taskSubjectFilter = $('#taskSubjectFilter');
@@ -893,7 +941,19 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       }));
       taskSubjectFilter.addEventListener('change', () => { state.taskFilters.subject = taskSubjectFilter.value; persist(); renderTasks(); });
       $('#taskStatusFilter').addEventListener('change', () => { state.taskFilters.status = $('#taskStatusFilter').value; persist(); renderTasks(); });
+      $('#taskSort').addEventListener('change', () => {
+        state.taskFilters.sort = $('#taskSort').value;
+        persist(); renderTasks();
+      });
       renderTasks(); renderFocus();
+      let renderedTaskDay = todayKey();
+      setInterval(() => {
+        const day = todayKey();
+        if (day !== renderedTaskDay) {
+          renderedTaskDay = day;
+          renderTasks();
+        }
+      }, 30000);
 
       let mode = state.timerMode === 'break' ? 'break' : 'study';
       let remaining = Number.isFinite(state.timerRemaining) ? Math.max(0, Math.min(durationSeconds(mode), state.timerRemaining)) : durationSeconds(mode);
