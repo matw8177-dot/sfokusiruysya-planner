@@ -574,7 +574,41 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
 }
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
-}</style>
+}
+.analytics { padding:clamp(16px,3vw,30px); }
+.analytics h3 { margin:0 0 10px; font-size:1rem; }
+.analytics-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.analytics-periods { display:flex; flex-wrap:wrap; gap:2px; padding:3px; background:var(--surface-soft); border-radius:var(--radius-sm); }
+.analytics-periods button { background:none; color:var(--text-secondary); border:0; border-radius:7px; padding:8px; cursor:pointer; }
+.analytics-periods [aria-pressed=true] { background:var(--surface-raised); color:var(--accent-ink); font-weight:650; }
+.analytics-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:18px 0 22px; }
+.analytics-stat { background:var(--surface-soft); padding:12px; border-radius:var(--radius-sm); min-width:0; }
+.analytics-stat strong { display:block; font-size:clamp(20px,3vw,30px); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.analytics small,.analytics figcaption,.analysis-note { color:var(--text-secondary); }
+.analytics-columns { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:24px; }
+.analytics figure { margin:0; }
+.chart-frame { display:grid; grid-template-columns:auto minmax(0,1fr); gap:2px 8px; font-size:12px; color:var(--muted); }
+.chart-axis { display:flex; flex-direction:column; justify-content:space-between; }
+.chart-bars { display:flex; height:116px; align-items:stretch; background:var(--surface-soft); border-bottom:1px solid var(--line); }
+.chart-bars button { flex:1; min-width:0; padding:0; border:0; display:flex; align-items:flex-end; justify-content:center; background:transparent; cursor:pointer; }
+.chart-bars i { width:74%; max-width:36px; border-radius:3px 3px 0 0; background:var(--accent); }
+.chart-bars button:is(:hover,:focus-visible,[aria-pressed=true]) { background:var(--accent-soft); }
+.chart-dates { grid-column:2; display:flex; justify-content:space-between; }
+.analytics figcaption { min-height:2em; margin-top:5px; font-size:.85rem; }
+.subject-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px 8px; margin-bottom:10px; font-size:.88rem; overflow-wrap:anywhere; }
+.subject-row progress { grid-column:1/-1; width:100%; height:5px; appearance:none; border:0; border-radius:4px; overflow:hidden; color:var(--accent); background:var(--surface-soft); }
+.subject-row progress::-webkit-progress-bar { background:var(--surface-soft); }
+.subject-row progress::-webkit-progress-value { background:var(--accent); }
+.subject-row progress::-moz-progress-bar { background:var(--accent); }
+.analysis-results { border-top:1px solid var(--line); margin-top:16px; padding-top:14px; }
+.analysis-results p,.analysis-note { margin:4px 0; font-size:.9rem; }
+@media (max-width:700px) {
+  .analytics-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .analytics-columns { grid-template-columns:minmax(0,1fr); gap:16px; }
+  .analytics-periods { width:100%; }
+  .analytics-periods button { flex:1; padding:6px 2px; min-height:44px; font-size:13px; }
+}
+</style>
 </head>
 <body>
   <main class="shell">
@@ -727,6 +761,28 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         </dialog>
         <div class="footnote"><span>✦</span> <span id="saveStatus">Данные хранятся на устройстве</span> · Маленький прогресс — тоже прогресс</div>
       </section>
+      <section class="card analytics" aria-labelledby="analyticsHeading">
+        <div class="analytics-head">
+          <h2 class="section-title" id="analyticsHeading">Твоя продуктивность</h2>
+          <div class="analytics-periods" role="group" aria-label="Период аналитики">
+            <button type="button" data-span="1" aria-pressed="false">Сегодня</button>
+            <button type="button" data-span="7" aria-pressed="true">7 дней</button>
+            <button type="button" data-span="30" aria-pressed="false">30 дней</button>
+            <button type="button" data-span="all" aria-pressed="false">Всё время</button>
+          </div>
+        </div>
+        <div class="analytics-stats">
+          <div class="analytics-stat"><small>Время в фокусе</small><strong id="aMinutes"></strong></div>
+          <div class="analytics-stat"><small>Выполнено задач</small><strong id="aTasks"></strong></div>
+          <div class="analytics-stat"><small>Учебные сессии</small><strong id="aSessions"></strong></div>
+          <div class="analytics-stat"><small>Серия дней подряд</small><strong id="aStreak"></strong></div>
+        </div>
+        <div class="analytics-columns">
+          <figure><h3>Учебная активность</h3><div id="activityChart"></div><figcaption id="chartDetail" aria-live="polite"></figcaption></figure>
+          <div><h3>Время по предметам</h3><div id="subjectStats"></div></div>
+        </div>
+        <div class="analysis-results"><h3>Твои результаты</h3><div id="studyInsights"></div></div>
+      </section>
       <dialog class="task-dialog" id="historyDialog">
         <div class="dialog-form">
           <div class="dialog-head"><h3>История занятий</h3><button class="delete-btn" id="closeHistory" type="button" aria-label="Закрыть">×</button></div>
@@ -790,7 +846,8 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         status:['all','open','overdue','done','urgent'].includes(savedTaskFilters.status) ? savedTaskFilters.status : 'all',
         sort:TASK_SORT_OPTIONS.includes(savedTaskFilters.sort) ? savedTaskFilters.sort : 'urgency'
       };
-      state.sessionHistory = Array.isArray(state.sessionHistory) ? state.sessionHistory.slice(-500) : [];
+      state.sessionHistory = Array.isArray(state.sessionHistory) ? state.sessionHistory : [];
+      if (!Array.isArray(state.archivedCompletions)) state.archivedCompletions = [];
       state.timerDurations = {
         study:normalizeDuration(state.timerDurations?.study, 'study'),
         break:normalizeDuration(state.timerDurations?.break, 'break')
@@ -853,7 +910,118 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       }
       updateCountdown(); setInterval(updateCountdown, 1000);
 
+      let analyticsPeriod = '7';
+      const dayMillis = 86400000;
+      // A calendar ordinal preserves local day boundaries across DST transitions.
+      function localDay(time) {
+        const d = new Date(time);
+        return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / dayMillis;
+      }
+      const chartDate = new Intl.DateTimeFormat('ru-RU', {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+      function analyticsData(now, period) {
+        const today = localDay(now);
+        const days = new Map(), subjects = new Map();
+        let count = 0, minutes = 0, previousMinutes = 0, earliest = today;
+        const start = period === 'all' ? -Infinity : today - Number(period) + 1;
+        const previousEnd = new Date(now);
+        previousEnd.setDate(previousEnd.getDate() - 7);
+        for (const session of state.sessionHistory) {
+          if (!session || (session.mode && session.mode !== 'study') || !Number.isFinite(session.at) ||
+              session.at > now || !Number.isFinite(session.minutes) || session.minutes <= 0) continue;
+          const day = localDay(session.at);
+          if (!Number.isFinite(day)) continue;
+          earliest = Math.min(earliest,day);
+          days.set(day,(days.get(day) || 0) + session.minutes);
+          if (day >= today - 13 && session.at <= previousEnd.getTime()) previousMinutes += session.minutes;
+          if (day < start) continue;
+          count++;
+          minutes += session.minutes;
+          const subject = session.subject?.trim?.() || 'Без предмета';
+          subjects.set(subject,(subjects.get(subject) || 0) + session.minutes);
+        }
+        let streak = 0;
+        for (let day = days.has(today) ? today : today-1; days.has(day); day--) streak++;
+        const completions = state.archivedCompletions.concat(state.tasks.filter(task => task.done).map(task => task.completedAt));
+        const completed = completions.filter(at => Number.isFinite(at) ? at <= now && localDay(at) >= start : period === 'all').length;
+        const first = Number.isFinite(start) ? start : earliest;
+        const span = today - first + 1;
+        const step = span <= 31 ? 1 : 7 * Math.ceil(span / (18 * 7));
+        const bins = Array.from({length:Math.ceil(span/step)}, (_,i) => ({
+          first:first+i*step, last:Math.min(today,first+(i+1)*step-1), minutes:0
+        }));
+        for (const [day,value] of days) if (day >= first) bins[Math.floor((day-first)/step)].minutes += value;
+        return {count,minutes,completed,streak,bins,hasHistory:days.size>0,
+          subjects:[...subjects].sort((a,b) => b[1]-a[1]),
+          increased:period==='7' && earliest < today-13 && previousMinutes>0 && minutes>previousMinutes};
+      }
+      function analyticsElement(tag, value, className) {
+        const el = document.createElement(tag);
+        if (value != null) el.textContent = value;
+        if (className) el.className = className;
+        return el;
+      }
+      function renderAnalytics() {
+        const data = analyticsData(Date.now(), analyticsPeriod);
+        $('#aMinutes').textContent = data.minutes + ' мин';
+        $('#aTasks').textContent = data.completed;
+        $('#aSessions').textContent = data.count;
+        $('#aStreak').textContent = data.streak;
+        const plot = $('#activityChart'), detail = $('#chartDetail');
+        plot.replaceChildren(); detail.textContent = '';
+        if (data.hasHistory) {
+          plot.className = 'chart-frame';
+          const peak = Math.max(1,...data.bins.map(bin => bin.minutes));
+          const axis = analyticsElement('div',null,'chart-axis');
+          axis.append(analyticsElement('span',peak+' мин'),analyticsElement('span','0'));
+          const bars = analyticsElement('div',null,'chart-bars');
+          const label = day => chartDate.format(day*dayMillis);
+          for (const bin of data.bins) {
+            const range = label(bin.first) + (bin.last === bin.first ? '' : ' – ' + label(bin.last));
+            const description = range + ' · ' + bin.minutes + ' мин';
+            const button = analyticsElement('button');
+            button.type = 'button'; button.setAttribute('aria-label',description);
+            const bar = analyticsElement('i'); bar.style.height = (bin.minutes/peak*100)+'%';
+            button.append(bar);
+            const select = () => { detail.textContent = description; };
+            button.onmouseenter = select; button.onfocus = select; button.onclick = select;
+            bars.append(button);
+          }
+          const dates = analyticsElement('div',null,'chart-dates');
+          dates.append(analyticsElement('span',label(data.bins[0].first)));
+          if (data.bins.length>1) dates.append(analyticsElement('span',label(data.bins.at(-1).last)));
+          plot.append(axis,bars,dates);
+          detail.textContent = data.count ? 'Выбери столбец, чтобы увидеть время.' : 'В этот период учебных сессий не было.';
+        } else {
+          plot.className = 'analysis-note';
+          plot.textContent = 'Заверши первую фокус-сессию, чтобы увидеть свою продуктивность';
+        }
+        const subjects = $('#subjectStats');
+        subjects.replaceChildren();
+        for (const [name,time] of data.subjects) {
+          const row = analyticsElement('div',null,'subject-row');
+          const bar = analyticsElement('progress');
+          bar.max = data.minutes; bar.value = time; bar.setAttribute('aria-label',name);
+          row.append(analyticsElement('span',name),analyticsElement('strong',time+' мин'),bar);
+          subjects.append(row);
+        }
+        if (!data.count) subjects.append(analyticsElement('p','Пока нет занятий за этот период.','analysis-note'));
+        const insights = $('#studyInsights');
+        insights.replaceChildren();
+        const add = message => insights.append(analyticsElement('p',message));
+        if (analyticsPeriod === '1' && data.count) add('Сегодня в фокусе — '+data.minutes+' мин.');
+        const [top,second] = data.subjects;
+        if (top && top[0] !== 'Без предмета' && (!second || top[1]>second[1])) add('Больше всего времени за период занял предмет «'+top[0]+'» — '+top[1]+' мин.');
+        if (data.streak >= 2) add('Текущая серия учебных дней — '+data.streak+'.');
+        if (data.increased) add('За эти 7 дней времени в фокусе больше, чем за предыдущие 7 к тому же часу.');
+        if (!insights.childElementCount) add(data.count || data.completed ? 'За выбранный период выполнено задач: '+data.completed+'. Учебных сессий: '+data.count+'.' : 'Пока нет результатов за выбранный период.');
+      }
+      document.querySelectorAll('[data-span]').forEach(button => button.addEventListener('click', () => {
+        analyticsPeriod = button.dataset.span;
+        document.querySelectorAll('[data-span]').forEach(item => item.setAttribute('aria-pressed',String(item===button)));
+        renderAnalytics();
+      }));
       function renderTasks() {
+        renderAnalytics();
         renderSmartFocus();
         renderDailyPlan();
         const list = $('#taskList');
@@ -902,9 +1070,9 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           const editButton = document.createElement('button'); editButton.type = 'button'; editButton.className = 'edit-task-btn'; editButton.textContent = 'Изменить'; editButton.setAttribute('aria-label', 'Изменить задачу');
           row.querySelector('.task-actions').prepend(editButton);
           editButton.addEventListener('click', () => openTaskEditor(task));
-          row.querySelector('.check').addEventListener('change', (event) => { task.done = event.target.checked; smartFocusTaskId = null; if (task.done && state.focusId === task.id) state.focusId = null; persist(); renderTasks(); renderFocus(); });
+          row.querySelector('.check').addEventListener('change', (event) => { task.done = event.target.checked; task.completedAt = task.done ? Date.now() : null; smartFocusTaskId = null; if (task.done && state.focusId === task.id) state.focusId = null; persist(); renderTasks(); renderFocus(); });
           row.querySelector('.focus-task-btn').addEventListener('click', () => { state.focusId = task.id; persist(); renderFocus(); $('#timerHeading').scrollIntoView({ behavior:'smooth', block:'center' }); });
-          row.querySelector('.delete-btn').addEventListener('click', () => { state.tasks = state.tasks.filter(item => item.id !== task.id); if (state.dailyPlan) state.dailyPlan.items = state.dailyPlan.items.filter(item => item.taskId !== task.id); smartFocusTaskId = null; if (state.focusId === task.id) state.focusId = null; persist(); renderTasks(); renderFocus(); });
+          row.querySelector('.delete-btn').addEventListener('click', () => { if (task.done) state.archivedCompletions.push(task.completedAt || null); state.tasks = state.tasks.filter(item => item.id !== task.id); if (state.dailyPlan) state.dailyPlan.items = state.dailyPlan.items.filter(item => item.taskId !== task.id); smartFocusTaskId = null; if (state.focusId === task.id) state.focusId = null; persist(); renderTasks(); renderFocus(); });
         });
       }
       function renderHistory() {
@@ -1300,7 +1468,8 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         persist();
       }
       function paintTimer() {
-        const mins = Math.floor(remaining / 60), secs = remaining % 60;
+        const shownSeconds = Math.ceil(remaining);
+        const mins = Math.floor(shownSeconds / 60), secs = shownSeconds % 60;
         display.textContent = `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
         const progress = Math.max(0, Math.min(100, remaining / durationSeconds(mode) * 100));
         ring.style.setProperty('--progress', `${progress}%`);
@@ -1324,18 +1493,20 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         } catch (error) { console.warn('Звуковой сигнал недоступен в этом браузере.', error); }
       }
       function finishTimer() {
+        const completedAt = endsAt || state.timerEndsAt || Date.now();
         const completedMinutes = activeStudyDuration || state.timerDurations.study;
         clearInterval(interval); interval = null; endsAt = null; remaining = 0; paintTimer(); soundComplete();
         $('#timerNote').textContent = mode === 'study' ? 'Сессия завершена — время немного отдохнуть.' : 'Отдых окончен — можно возвращаться к учебе.';
         if (mode === 'study') {
           if (state.sessionDay !== todayKey()) { state.sessionDay = todayKey(); state.sessions = 0; }
-          state.sessions += 1; $('#sessionCount').textContent = state.sessions;
+          if (dateKey(new Date(completedAt)) === todayKey()) state.sessions += 1;
+          $('#sessionCount').textContent = state.sessions;
           const focusTask = state.tasks.find(task => task.id === state.focusId);
-          state.sessionHistory.unshift({ at:Date.now(), minutes:completedMinutes, subject:focusTask?.subject || '', taskName:focusTask?.name || '' });
-          state.sessionHistory = state.sessionHistory.slice(0,500);
+          state.sessionHistory.unshift({ at:completedAt, mode:'study', minutes:completedMinutes, subject:focusTask?.subject || '', taskName:focusTask?.name || '' });
         }
         activeStudyDuration = null;
         saveTimer(false);
+        renderAnalytics();
         startPause.textContent = 'Старт'; startPause.setAttribute('aria-label','Начать таймер'); setDurationInputsDisabled(false);
         $('#completionTitle').textContent = mode === 'study' ? 'Сессия завершена' : 'Отдых окончен';
         $('#completionMessage').textContent = mode === 'study' ? 'Сессия записана. Таймер не отмечает задачу выполненной — при необходимости отметь её сам(а).' : 'Передышка закончилась. Можно продолжить заниматься.';
@@ -1350,7 +1521,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       }
       startPause.addEventListener('click', () => {
         if (interval) {
-          remaining = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+          remaining = Math.max(0, (endsAt - Date.now()) / 1000);
           clearInterval(interval); interval = null; endsAt = null;
           if (remaining <= 0) { finishTimer(); return; }
           saveTimer(false); paintTimer(); startPause.textContent = 'Продолжить'; setDurationInputsDisabled(false); $('#timerNote').textContent = 'Пауза — нажми, когда будешь готов(а).'; return;
