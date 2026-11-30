@@ -628,6 +628,15 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
   .assistant-query select { width:100%; font-size:16px; }
   .assistant .btn { min-height:44px; white-space:normal; }
 }
+
+.adaptive { border-top:1px solid var(--line); margin-top:12px; }
+.adaptive summary { min-height:44px; font-size:14px; font-weight:650; }
+.adaptive summary::after { content:'＋'; margin-left:auto; color:var(--accent-ink); }
+.adaptive[open] summary::after { content:'−'; }
+.adaptive-values { display:flex; flex-wrap:wrap; gap:8px 18px; margin:4px 0 10px; }
+.adaptive-values span { font-size:12px; color:var(--text-secondary); }
+.adaptive-values strong { display:block; font-size:17px; color:var(--text); }
+.adaptive p { font-size:13px; }
 </style>
 </head>
 <body>
@@ -667,8 +676,23 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
             <option value="start">С чего лучше начать?</option><option value="deadline">Успеваю ли я к дедлайну?</option>
             <option value="productivity">Как улучшить продуктивность?</option><option value="time">Сколько времени мне осталось заниматься?</option>
             <option value="subject">Какой предмет требует больше внимания?</option><option value="progress">Что я уже успел сделать?</option>
+            <option value="adaptiveLoad">Какую нагрузку выбрать сегодня?</option>
+            <option value="adaptiveTime">Сколько времени мне лучше заниматься?</option>
+            <option value="adaptiveFocus">Какой режим фокуса мне подходит?</option>
+            <option value="adaptiveOverflow">Что делать, если задач слишком много?</option>
           </select>
         </div>
+        <details class="adaptive" id="adaptivePlan">
+          <summary>Адаптивный план</summary>
+          <div class="adaptive-values">
+            <span>На сегодня<strong id="adaptiveMinutes"></strong></span>
+            <span>Фокус-сессия<strong id="adaptiveSession"></strong></span>
+            <span>Оценка<strong id="adaptiveLoad"></strong></span>
+          </div>
+          <p id="adaptiveEvidence"></p><p id="adaptiveReason"></p>
+          <button class="btn" type="button" id="applyAdaptive">Применить рекомендации</button>
+          <p id="adaptiveStatus" role="status"></p>
+        </details>
         <div class="assistant-answer" hidden><p id="assistantAnswer" role="status"></p><button class="btn" type="button" id="assistantNext"></button></div>
       </div>
     </details>
@@ -892,7 +916,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         break:normalizeDuration(state.timerDurations?.break, 'break')
       };
       state.dailyAvailableMinutes = normalizeAvailableMinutes(state.dailyAvailableMinutes);
-      state.activeStudyDuration = normalizeTaskEstimate(state.activeStudyDuration);
+      state.activeStudyDuration = Number.isSafeInteger(state.activeStudyDuration) && state.activeStudyDuration > 0 ? normalizeDuration(state.activeStudyDuration, 'study') : null;
       let activeStudyDuration = state.activeStudyDuration;
       if (state.dailyPlan && (state.dailyPlan.date !== todayKey() || !Array.isArray(state.dailyPlan.items))) state.dailyPlan = null;
       else if (state.dailyPlan) {
@@ -957,6 +981,11 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / dayMillis;
       }
       const chartDate = new Intl.DateTimeFormat('ru-RU', {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+      function completedStudySessions(now) {
+        return state.sessionHistory.filter(session => session && (!session.mode || session.mode === 'study')
+          && Number.isFinite(session.at) && session.at <= now && Number.isFinite(localDay(session.at))
+          && Number.isFinite(session.minutes) && session.minutes > 0);
+      }
       function analyticsData(now, period) {
         const today = localDay(now);
         const days = new Map(), subjects = new Map();
@@ -964,9 +993,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         const start = period === 'all' ? -Infinity : today - Number(period) + 1;
         const previousEnd = new Date(now);
         previousEnd.setDate(previousEnd.getDate() - 7);
-        for (const session of state.sessionHistory) {
-          if (!session || (session.mode && session.mode !== 'study') || !Number.isFinite(session.at) ||
-              session.at > now || !Number.isFinite(session.minutes) || session.minutes <= 0) continue;
+        for (const session of completedStudySessions(now)) {
           const day = localDay(session.at);
           if (!Number.isFinite(day)) continue;
           earliest = Math.min(earliest,day);
@@ -1307,6 +1334,85 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         return {ranked, first, pending, open, stats, budget, left, eventDays,
           workload:ranked.reduce((sum,entry) => sum + getTaskEstimateMinutes(entry.task),0)};
       }
+      function adaptiveRecommendation(c) {
+        const now = Date.now(), today = localDay(now);
+        const sessions = completedStudySessions(now).filter(session => localDay(session.at) >= today - 29);
+        const recent = sessions.filter(session => localDay(session.at) >= today - 6);
+        const days = new Set(sessions.map(session => localDay(session.at))).size;
+        const recentDays = new Set(recent.map(session => localDay(session.at))).size;
+        const sum = list => list.reduce((total,session) => total + session.minutes,0);
+        const enough = sessions.length >= 5 && days >= 3;
+        const recentAverage = recentDays ? sum(recent)/recentDays : 0;
+        const monthlyAverage = days ? sum(sessions)/days : 0;
+        const habitual = recentDays ? (recentAverage + monthlyAverage)/2 : monthlyAverage;
+        const urgent = c.ranked.filter(entry => entry.category <= 2 || entry.priority === 'critical' || entry.urgent);
+        const urgentMinutes = urgent.reduce((total,entry) => total + getTaskEstimateMinutes(entry.task),0);
+        const dueNow = c.ranked.filter(entry => entry.category <= 1).reduce((total,entry) => total + getTaskEstimateMinutes(entry.task),0);
+        const completedFloor = (state.dailyPlan?.items || []).reduce((total,item) =>
+          total + (state.tasks.some(task => task.id === item.taskId && task.done) ? item.minutes : 0),0);
+        const high = c.workload > c.left || (c.workload > 0 && dueNow > c.left);
+        const load = high ? 'Высокая нагрузка' : c.workload <= c.left/2 && !dueNow ? 'Лёгкая нагрузка' : 'Умеренная нагрузка';
+        let minutes = c.budget, sessionMinutes = state.timerDurations.study;
+        if (enough && c.workload > 0) {
+          // Deadline pressure can raise the historical baseline by at most 25%.
+          const target = habitual * (urgentMinutes > habitual ? 1.25 : 1);
+          minutes = Math.min(c.budget, Math.max(1,completedFloor,Math.ceil(c.stats.minutes),
+            Math.ceil(Math.min(c.workload + c.stats.minutes, target))));
+          const sorted = sessions.map(session => session.minutes).sort((a,b) => a-b);
+          const middle = Math.floor(sorted.length/2);
+          const median = sorted.length%2 ? sorted[middle] : (sorted[middle-1]+sorted[middle])/2;
+          const choices = [15,25,35,45,60].filter(value => value <= minutes);
+          if (choices.length) sessionMinutes = choices.reduce((best,value) =>
+            Math.abs(value-median) < Math.abs(best-median) ? value : best);
+          else sessionMinutes = state.timerDurations.study;
+        }
+        const evidence = enough
+          ? 'За 7 дней — '+recent.length+' сессий, '+recentDays+' учебных дней, '+Math.round(recentAverage)+' мин в среднем за учебный день. За 30 дней — '+sessions.length+' сессий, '+days+' дней, '+Math.round(monthlyAverage)+' мин в среднем.'
+          : 'Помощник постепенно изучает твой учебный ритм. За 30 дней собрано '+sessions.length+' из 5 необходимых сессий и '+days+' из 3 учебных дней. Пока используются текущие настройки.';
+        const flexible = c.ranked.some(entry => entry.category >= 2);
+        let explanation = 'На оставшиеся задачи нужно около '+c.workload+' мин, из них со сроком сегодня или раньше — '+dueNow+' мин. Остаток доступного времени по завершённым сессиям — '+c.left+' мин.';
+        if (high) explanation += flexible
+          ? ' Начни с самых важных. Задачи с более поздним сроком или без срока можно распределить по следующим дням, сверив их сроки.'
+          : ' У оставшихся задач уже наступил срок. Выдели самое важное и пересмотри объём или сроки.';
+        if (c.eventDays >= 0 && c.eventDays <= 3) explanation += ' До главного события дней: '+c.eventDays+'. Проверь, какие задачи относятся к подготовке.';
+        if (!c.workload) explanation += ' Открытых задач нет — можно завершить занятия на сегодня.';
+        if (enough && c.workload > 0) explanation += ' Время на день опирается на среднюю активность за 7 и 30 дней; близкие сроки и срочность могут повысить ориентир максимум на 25%, в пределах доступного времени.';
+        const focusReason = enough
+          ? 'Длительность выбрана по типичной завершённой сессии за 30 дней. Это описание истории занятий, а не оценка концентрации.'
+          : 'Для изменения режима нужны хотя бы 5 сессий за 3 разных дня.';
+        return {minutes,sessionMinutes,load,evidence,explanation,focusReason,enough};
+      }
+      function renderAdaptive(c) {
+        const advice = adaptiveRecommendation(c);
+        $('#adaptiveMinutes').textContent = advice.minutes+' мин';
+        $('#adaptiveSession').textContent = advice.sessionMinutes+' мин';
+        $('#adaptiveLoad').textContent = advice.load;
+        $('#adaptiveEvidence').textContent = advice.evidence;
+        $('#adaptiveReason').textContent = advice.explanation + ' ' + advice.focusReason;
+        $('#applyAdaptive').onclick = () => applyAdaptiveRecommendations();
+      }
+      function applyAdaptiveRecommendations() {
+        const advice = adaptiveRecommendation(assistantContext());
+        const ongoing = !!interval || (remaining > 0 && remaining < durationSeconds(mode));
+        const message = 'Применить рекомендации?\nДоступное время: '+state.dailyAvailableMinutes+' → '+advice.minutes+' мин.\nОбычная учебная сессия: '+state.timerDurations.study+' → '+advice.sessionMinutes+' мин.\nДневной план будет пересоставлен с сохранением выполненных задач.'
+          + (ongoing ? '\nТекущая сессия продолжится с прежней длительностью.' : '');
+        if (!window.confirm(message)) return;
+        if (ongoing && mode === 'study') {
+          activeStudyDuration = durationSeconds(mode)/60;
+          state.activeStudyDuration = activeStudyDuration;
+        }
+        state.dailyAvailableMinutes = advice.minutes;
+        state.timerDurations.study = advice.sessionMinutes;
+        updateModeLabels();
+        if (!ongoing && mode === 'study') {
+          activeStudyDuration = null; state.activeStudyDuration = null;
+          remaining = advice.sessionMinutes*60;
+          state.timerRemaining = remaining;
+          paintTimer();
+        }
+        createDailyPlan(); renderDailyPlan();
+        $('#adaptiveStatus').textContent = 'Рекомендации применены. Дневной план обновлён.';
+      }
       function assistantAdvice(c, question) {
         const {first, stats, left, budget, pending, eventDays} = c;
         const tip = (text, action, task, minutes) => ({text, action, task, minutes});
@@ -1322,6 +1428,16 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         };
         const short = Math.min(10,state.timerDurations.study,left,first ? getTaskEstimateMinutes(first.task) : Infinity);
         const nextStep = () => tip('Сегодня ещё нет завершённых сессий. Попробуй поработать над «'+first.task.name+'» '+short+' мин.', 'short',first.task,short);
+        if (['adaptiveLoad','adaptiveTime','adaptiveFocus','adaptiveOverflow'].includes(question)) {
+          const a = adaptiveRecommendation(c);
+          const answers = {
+            adaptiveLoad:a.load+'. '+a.explanation,
+            adaptiveTime:'На сегодня предлагается '+a.minutes+' мин при доступных '+c.budget+' мин. '+a.evidence,
+            adaptiveFocus:'Предлагаемая сессия — '+a.sessionMinutes+' мин. '+a.focusReason,
+            adaptiveOverflow:a.explanation
+          };
+          return tip(answers[question], 'adaptive');
+        }
         switch (question) {
           case 'plan': {
             if (!first) return empty;
@@ -1360,9 +1476,10 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       }
       function renderAssistant() {
         const context = assistantContext();
+        renderAdaptive(context);
         const labels = {add:'Добавить задачу', tasks:'Открыть задачи', rebuild:'Пересоставить план',
           analytics:'Посмотреть аналитику', focus:'Начать фокус-сессию', plan:'Начать выполнение плана',
-          deadline:'Указать дедлайн', timer:'Перейти к таймеру'};
+          deadline:'Указать дедлайн', timer:'Перейти к таймеру', adaptive:'Посмотреть рекомендации'};
         const show = (advice, paragraph, button) => {
           let action = advice.action;
           const paused = state.timerRemaining > 0 && state.timerRemaining < durationSeconds(state.timerMode);
@@ -1373,6 +1490,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           control.onclick = () => {
             const scroll = selector => $(selector).scrollIntoView({block:'center'});
             switch (action) {
+              case 'adaptive': $('#adaptivePlan').open = true; scroll('#adaptivePlan'); break;
               case 'timer': scroll('#timerHeading'); break;
               case 'tasks': scroll('#tasksHeading'); break;
               case 'analytics': scroll('#analyticsHeading'); break;
