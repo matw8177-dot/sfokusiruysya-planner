@@ -1338,7 +1338,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         saveTimer(false);
         startPause.textContent = 'Старт'; startPause.setAttribute('aria-label','Начать таймер'); setDurationInputsDisabled(false);
         $('#completionTitle').textContent = mode === 'study' ? 'Сессия завершена' : 'Отдых окончен';
-        $('#completionMessage').textContent = mode === 'study' ? 'Сессия записана. Задача останется в плане, пока ты сам(а) не отметишь её выполненной.' : 'Передышка закончилась. Можно продолжить заниматься.';
+        $('#completionMessage').textContent = mode === 'study' ? 'Сессия записана. Таймер не отмечает задачу выполненной — при необходимости отметь её сам(а).' : 'Передышка закончилась. Можно продолжить заниматься.';
         $('#completionNext').textContent = mode === 'study' ? 'Начать отдых' : 'Вернуться к учёбе';
         $('#completionContinue').textContent = mode === 'study' ? 'Продолжить учиться' : 'Продлить отдых';
         $('#completionDialog').showModal();
