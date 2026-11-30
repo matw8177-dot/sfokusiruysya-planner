@@ -682,6 +682,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
             <option value="adaptiveOverflow">Что делать, если задач слишком много?</option>
           </select>
         </div>
+        <p id="assistantQuestionFull" hidden></p>
         <details class="adaptive" id="adaptivePlan">
           <summary>Адаптивный план</summary>
           <div class="adaptive-values">
@@ -921,9 +922,11 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       if (state.dailyPlan && (state.dailyPlan.date !== todayKey() || !Array.isArray(state.dailyPlan.items))) state.dailyPlan = null;
       else if (state.dailyPlan) {
         const existingIds = new Set(state.tasks.map(task => task.id));
-        state.dailyPlan = { date:todayKey(), availableMinutes:normalizeAvailableMinutes(state.dailyPlan.availableMinutes), completedTimeFloor:Number.isSafeInteger(state.dailyPlan.completedTimeFloor) && state.dailyPlan.completedTimeFloor > 0 ? state.dailyPlan.completedTimeFloor : null, items:state.dailyPlan.items.filter(item => item && existingIds.has(item.taskId) && normalizeTaskEstimate(item.minutes)).map(item => ({ ...item, minutes:normalizeTaskEstimate(item.minutes), partial:!!item.partial })) };
+        state.dailyPlan = { date:todayKey(), availableMinutes:normalizeAvailableMinutes(state.dailyPlan.availableMinutes), items:state.dailyPlan.items.filter(item => item && existingIds.has(item.taskId) && normalizeTaskEstimate(item.minutes)).map(item => ({ ...item, minutes:normalizeTaskEstimate(item.minutes), partial:!!item.partial })) };
       }
       const durationSeconds = (timerMode) => (timerMode === 'study' && state.activeStudyDuration ? state.activeStudyDuration : state.timerDurations[timerMode]) * 60;
+      state.timerPaused = !state.timerRunning && (state.timerPaused === true ||
+        (state.timerRemaining > 0 && state.timerRemaining < durationSeconds(state.timerMode)));
       if (state.sessionDay !== todayKey()) { state.sessionDay = todayKey(); state.sessions = 0; }
       const persist = () => {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); $('#saveStatus').textContent = 'Сохранено на устройстве'; }
@@ -1168,7 +1171,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       $('#closeHistory').addEventListener('click', () => $('#historyDialog').close());
       $('#closeHistoryDone').addEventListener('click', () => $('#historyDialog').close());
       $('#exportTasks').addEventListener('click', () => {
-        const rows = [['Задача','Предмет','Срок','Срочно','Выполнено','Приоритет'],...state.tasks.map(task => [task.name,task.subject,task.dueDate || '',task.urgent ? 'Да' : 'Нет',task.done ? 'Да' : 'Нет', TASK_PRIORITY_LABELS[normalizeTaskPriority(task.priority)]])];
+        const rows = [['Задача','Предмет','Срок','Срочно','Выполнено','Приоритет','Оценка времени, мин'],...state.tasks.map(task => [task.name,task.subject,task.dueDate || '',task.urgent ? 'Да' : 'Нет',task.done ? 'Да' : 'Нет', TASK_PRIORITY_LABELS[normalizeTaskPriority(task.priority)],normalizeTaskEstimate(task.estimatedMinutes) ?? ''])];
         const csv = rows.map(row => row.map(value => '"' + String(value).replace(/"/g,'""') + '"').join(';')).join('\r\n');
         const blob = new Blob(['\uFEFF' + csv],{type:'text/csv;charset=utf-8'});
         const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'учебные-задачи-' + todayKey() + '.csv'; link.click();
@@ -1223,15 +1226,17 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       function getTaskEstimateMinutes(task) {
         return normalizeTaskEstimate(task.estimatedMinutes) || state.timerDurations.study;
       }
+      function dailyStudyTime() {
+        const stats = analyticsData(Date.now(), '1');
+        const budget = normalizeAvailableMinutes(state.dailyAvailableMinutes);
+        return {stats, budget, spent:stats.minutes, left:Math.max(0, budget - stats.minutes)};
+      }
       function createDailyPlan() {
         const currentPlan = state.dailyPlan?.date === todayKey() ? state.dailyPlan : null;
         const tasksById = new Map(state.tasks.map(task => [task.id, task]));
         const completedItems = currentPlan ? currentPlan.items.filter(item => tasksById.get(item.taskId)?.done) : [];
-        const completedMinutes = completedItems.reduce((total,item) => total + item.minutes,0);
-        const requestedBudget = normalizeAvailableMinutes(state.dailyAvailableMinutes);
-        const budget = Math.max(requestedBudget, completedMinutes);
-        state.dailyAvailableMinutes = budget;
-        let remainingMinutes = budget - completedMinutes;
+        const {budget, left} = dailyStudyTime();
+        let remainingMinutes = left;
         const items = [...completedItems];
         for (const recommendation of getSmartRecommendations()) {
           if (remainingMinutes <= 0) break;
@@ -1246,7 +1251,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           });
           remainingMinutes -= minutes;
         }
-        state.dailyPlan = { date:todayKey(), availableMinutes:budget, completedTimeFloor:requestedBudget < completedMinutes ? completedMinutes : null, items };
+        state.dailyPlan = { date:todayKey(), availableMinutes:budget, items };
         persist();
       }
       function syncDailyTimeControls() {
@@ -1268,7 +1273,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         const completedCount = items.filter(entry => entry.task.done).length;
         const progress = items.length ? Math.round(completedCount / items.length * 100)
           : state.tasks.length && state.tasks.every(task => task.done) ? 100 : 0;
-        const plannedMinutes = items.reduce((total, entry) => total + entry.item.minutes, 0);
+        const plannedMinutes = items.reduce((total, entry) => total + (entry.task.done ? 0 : entry.item.minutes), 0);
         const pending = items.filter(entry => !entry.task.done);
         const planIds = new Set(items.map(entry => entry.task.id));
         const recommendations = getSmartRecommendations();
@@ -1283,19 +1288,18 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           || item.estimateMinutes !== getTaskEstimateMinutes(task)
         ));
         const stale = outside.length > 0 || orderChanged || taskDataChanged;
-        const budgetNotice = plan.completedTimeFloor && plan.availableMinutes === plan.completedTimeFloor
-          ? `<p class="daily-plan-note">Доступное время — не меньше ${plan.completedTimeFloor} мин, уже выделенных выполненным задачам.</p>` : '';
+        const time = dailyStudyTime();
+        const budgetNotice = `<p class="daily-plan-note">Учёба сегодня — ${time.spent} мин. Остаток — ${time.left} мин.${plannedMinutes > time.left ? ' Пересоставь план с учётом уже завершённых сессий.' : ''}</p>`;
         const urgentOutside = outside.some(entry => entry.urgent || entry.category <= 2);
         let statusMessage = '';
         if (!state.tasks.length) statusMessage = '<p class="daily-plan-empty">Добавь учебные задачи, чтобы составить план на день.</p>';
         else if (!items.length && state.tasks.every(task => task.done)) statusMessage = '<p class="daily-plan-empty">План на сегодня выполнен. Отличная работа!</p>';
+        else if (!time.left && recommendations.length) statusMessage = '<p class="daily-plan-empty">Доступное время на сегодня использовано. Можно завершить занятия или изменить бюджет.</p>';
         else if (!items.length) statusMessage = '<p class="daily-plan-empty">В текущем плане пока нет задач. Пересоставь его, чтобы включить оставшиеся.</p>';
         else if (!pending.length) statusMessage = '<p class="daily-plan-empty">План на сегодня выполнен. Отличная работа!</p>';
-        else if (items.some(entry => entry.item.partial)) {
-          const partialEntry = items.find(entry => entry.item.partial);
-          const partialRecommendation = recommendations.find(entry => entry.task.id === partialEntry.task.id);
-          const partialLabel = partialEntry.task.urgent || partialRecommendation?.category <= 2 ? 'Срочная задача' : ['high','critical'].includes(normalizeTaskPriority(partialEntry.task.priority)) ? 'Задача с высоким приоритетом' : 'Самая важная задача';
-          statusMessage = `<p class="daily-plan-note">${partialLabel} не помещается целиком. В план включено ${partialEntry.item.minutes} мин на работу над ней — это не означает, что задача будет завершена.</p>`;
+        else if (pending.some(entry => entry.item.partial)) {
+          const {item,task} = pending.find(entry => entry.item.partial);
+          statusMessage = `<p class="daily-plan-note">На задачу «${escapeHtml(task.name)}» выделено ${item.minutes} из ${item.estimateMinutes} минут. Оставшуюся часть можно выполнить позже с учётом срока.</p>`;
         }
         const outsideMessage = outside.length
           ? `<p class="daily-plan-note">${urgentOutside ? 'Некоторые срочные задачи не поместились в план. ' : ''}Вне плана: ${outside.length} ${outside.length === 1 ? 'задача' : 'задач'}. ${stale ? 'Пересоставь план, чтобы учесть новые задачи или изменения приоритета, срока и оценки.' : ''}</p>`
@@ -1312,12 +1316,12 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         }).join('')}</ol>` : '';
         content.innerHTML = `<div class="daily-plan-stats">
           <div class="daily-plan-stat"><span>Задач в плане</span><strong>${items.length}</strong></div>
-          <div class="daily-plan-stat"><span>Время по оценке</span><strong>≈ ${plannedMinutes} мин</strong></div>
+          <div class="daily-plan-stat"><span>Осталось по плану</span><strong>≈ ${plannedMinutes} мин</strong></div>
           <div class="daily-plan-stat"><span>Доступно сегодня</span><strong>${plan.availableMinutes} мин</strong></div>
         </div>
         <div class="daily-progress"><div class="daily-progress-copy"><span>Выполнено в плане: ${completedCount} из ${items.length}</span><strong>${progress}%</strong></div><div class="daily-progress-track" role="progressbar" aria-label="Выполнение дневного плана" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><span class="daily-progress-fill" style="width:${progress}%"></span></div></div>
         ${budgetNotice}${statusMessage}${list}${nextHint}${outsideMessage}
-        <div class="daily-plan-footer"><p class="daily-plan-note">Время указано ориентировочно, без перерывов.</p><button class="btn btn-primary daily-plan-start" id="startDailyPlan" type="button" ${pending.length ? '' : 'hidden'}>${completedCount ? 'Начать следующую задачу' : 'Начать выполнение плана'}</button></div>`;
+        <div class="daily-plan-footer"><p class="daily-plan-note">Время указано ориентировочно, без перерывов.</p><button class="btn btn-primary daily-plan-start" id="startDailyPlan" type="button" ${pending.length && time.left > 0 ? '' : 'hidden'}>${completedCount ? 'Начать следующую задачу' : 'Начать выполнение плана'}</button></div>`;
         $('#startDailyPlan')?.addEventListener('click', startDailyPlan);
         renderAssistant();
       }
@@ -1325,9 +1329,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         const ranked = getSmartRecommendations();
         const open = new Map(ranked.map(entry => [entry.task.id, entry.task]));
         const pending = state.dailyPlan?.items.filter(item => open.has(item.taskId)) || [];
-        const stats = analyticsData(Date.now(), '1');
-        const budget = state.dailyAvailableMinutes;
-        const left = Math.max(0, budget - stats.minutes);
+        const {stats, budget, left} = dailyStudyTime();
         const first = ranked.find(entry => entry.category === 0) || ranked[0];
         const eventDays = state.eventName?.trim() && state.eventDate
           ? localDay(new Date(state.eventDate + 'T12:00:00')) - localDay(Date.now()) : NaN;
@@ -1348,15 +1350,13 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         const urgent = c.ranked.filter(entry => entry.category <= 2 || entry.priority === 'critical' || entry.urgent);
         const urgentMinutes = urgent.reduce((total,entry) => total + getTaskEstimateMinutes(entry.task),0);
         const dueNow = c.ranked.filter(entry => entry.category <= 1).reduce((total,entry) => total + getTaskEstimateMinutes(entry.task),0);
-        const completedFloor = (state.dailyPlan?.items || []).reduce((total,item) =>
-          total + (state.tasks.some(task => task.id === item.taskId && task.done) ? item.minutes : 0),0);
         const high = c.workload > c.left || (c.workload > 0 && dueNow > c.left);
         const load = high ? 'Высокая нагрузка' : c.workload <= c.left/2 && !dueNow ? 'Лёгкая нагрузка' : 'Умеренная нагрузка';
         let minutes = c.budget, sessionMinutes = state.timerDurations.study;
         if (enough && c.workload > 0) {
           // Deadline pressure can raise the historical baseline by at most 25%.
           const target = habitual * (urgentMinutes > habitual ? 1.25 : 1);
-          minutes = Math.min(c.budget, Math.max(1,completedFloor,Math.ceil(c.stats.minutes),
+          minutes = Math.min(c.budget, Math.max(1,Math.ceil(c.stats.minutes),
             Math.ceil(Math.min(c.workload + c.stats.minutes, target))));
           const sorted = sessions.map(session => session.minutes).sort((a,b) => a-b);
           const middle = Math.floor(sorted.length/2);
@@ -1393,7 +1393,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       }
       function applyAdaptiveRecommendations() {
         const advice = adaptiveRecommendation(assistantContext());
-        const ongoing = !!interval || (remaining > 0 && remaining < durationSeconds(mode));
+        const ongoing = !!interval || state.timerPaused;
         const message = 'Применить рекомендации?\nДоступное время: '+state.dailyAvailableMinutes+' → '+advice.minutes+' мин.\nОбычная учебная сессия: '+state.timerDurations.study+' → '+advice.sessionMinutes+' мин.\nДневной план будет пересоставлен с сохранением выполненных задач.'
           + (ongoing ? '\nТекущая сессия продолжится с прежней длительностью.' : '');
         if (!window.confirm(message)) return;
@@ -1482,7 +1482,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           deadline:'Указать дедлайн', timer:'Перейти к таймеру', adaptive:'Посмотреть рекомендации'};
         const show = (advice, paragraph, button) => {
           let action = advice.action;
-          const paused = state.timerRemaining > 0 && state.timerRemaining < durationSeconds(state.timerMode);
+          const paused = state.timerPaused;
           if ((state.timerRunning || paused) && ['focus','short','plan'].includes(action)) action = 'timer';
           $(paragraph).textContent = action === 'timer' ? advice.text + (state.timerRunning ? ' Сейчас таймер уже идёт.' : ' Текущая сессия на паузе.') : advice.text;
           const control = $(button);
@@ -1504,6 +1504,8 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         };
         show(assistantAdvice(context), '#assistantTip','#assistantAction');
         const question = $('#assistantQuestion').value;
+        $('#assistantQuestionFull').hidden = !question;
+        $('#assistantQuestionFull').textContent = question ? $('#assistantQuestion').selectedOptions[0].textContent : '';
         $('.assistant-answer').hidden = !question;
         if (question) show(assistantAdvice(context,question),'#assistantAnswer','#assistantNext');
       }
@@ -1668,7 +1670,16 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       let remaining = Number.isFinite(state.timerRemaining) ? Math.max(0, Math.min(durationSeconds(mode), state.timerRemaining)) : durationSeconds(mode);
       let interval = null, endsAt = null, audioContext = null;
       const display = $('#timerDisplay'), ring = $('#clockRing'), startPause = $('#startPause');
+      function syncTimerMode() {
+        document.querySelectorAll('.mode-btn').forEach(button => {
+          const selected = button.dataset.mode === mode;
+          button.classList.toggle('active', selected);
+          button.setAttribute('aria-pressed',String(selected));
+        });
+        $('#timerCaption').textContent = mode === 'study' ? 'Время учиться' : 'Время выдохнуть';
+      }
       function updateModeLabels() {
+        syncTimerMode();
         document.querySelectorAll('.mode-btn').forEach(button => {
           button.textContent = (button.dataset.mode === 'study' ? 'Учёба' : 'Отдых') + ' · ' + state.timerDurations[button.dataset.mode] + ' мин';
         });
@@ -1715,9 +1726,9 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           $('#timerNote').textContent = 'Новая длительность сохранена.';
         });
       });
-      function saveTimer(running) {
+      function saveTimer(running, paused = false) {
         state.timerMode = mode; state.timerRemaining = remaining;
-        state.timerRunning = running; state.timerEndsAt = running ? endsAt : null;
+        state.timerRunning = running; state.timerPaused = paused; state.timerEndsAt = running ? endsAt : null;
         state.activeStudyDuration = mode === 'study' ? activeStudyDuration : null;
         persist(); renderAssistant();
       }
@@ -1760,7 +1771,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         }
         activeStudyDuration = null;
         saveTimer(false);
-        renderAnalytics();
+        renderAnalytics(); renderDailyPlan();
         startPause.textContent = 'Старт'; startPause.setAttribute('aria-label','Начать таймер'); setDurationInputsDisabled(false);
         $('#completionTitle').textContent = mode === 'study' ? 'Сессия завершена' : 'Отдых окончен';
         $('#completionMessage').textContent = mode === 'study' ? 'Сессия записана. Таймер не отмечает задачу выполненной — при необходимости отметь её сам(а).' : 'Передышка закончилась. Можно продолжить заниматься.';
@@ -1778,12 +1789,13 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           remaining = Math.max(0, (endsAt - Date.now()) / 1000);
           clearInterval(interval); interval = null; endsAt = null;
           if (remaining <= 0) { finishTimer(); return; }
-          saveTimer(false); paintTimer(); startPause.textContent = 'Продолжить'; setDurationInputsDisabled(false); $('#timerNote').textContent = 'Пауза — нажми, когда будешь готов(а).'; return;
+          saveTimer(false, true); paintTimer(); startPause.textContent = 'Продолжить'; setDurationInputsDisabled(false); $('#timerNote').textContent = 'Пауза — нажми, когда будешь готов(а).'; return;
         }
         if (remaining <= 0) remaining = durationSeconds(mode);
         if (audioContext && audioContext.state === 'suspended') audioContext.resume();
         endsAt = Date.now() + remaining * 1000;
         saveTimer(true);
+        paintTimer();
         startPause.textContent = 'Пауза'; setDurationInputsDisabled(true); $('#timerNote').textContent = mode === 'study' ? 'Ты справишься. Просто продолжай.' : 'Небольшая передышка — часть работы.';
         interval = setInterval(updateRunningTimer, 250);
       });
@@ -1791,7 +1803,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       document.querySelectorAll('.mode-btn').forEach(button => button.addEventListener('click', () => {
         clearInterval(interval); interval = null; endsAt = null; activeStudyDuration = null; mode = button.dataset.mode; remaining = state.timerDurations[mode] * 60; setDurationInputsDisabled(false);
         saveTimer(false);
-        document.querySelectorAll('.mode-btn').forEach(item => { const active = item === button; item.classList.toggle('active', active); item.setAttribute('aria-pressed', String(active)); });
+        syncTimerMode();
         startPause.textContent = 'Старт'; $('#timerCaption').textContent = mode === 'study' ? 'Время учиться' : 'Время выдохнуть'; $('#timerNote').textContent = 'Один шаг за раз — у тебя получится.'; paintTimer();
       }));
       $('#completionClose').addEventListener('click', () => $('#completionDialog').close());
@@ -1819,7 +1831,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         } else finishTimer();
       } else {
         state.timerRunning = false; state.timerEndsAt = null;
-        if (activeStudyDuration && remaining > 0) startPause.textContent = 'Продолжить';
+        if (state.timerPaused && remaining > 0) { startPause.textContent = 'Продолжить'; $('#timerNote').textContent = 'Пауза — нажми, когда будешь готов(а).'; }
       }
       paintTimer();
       function startRecommendedFocus() {
@@ -1850,6 +1862,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         startPause.click();
       }
       function startDailyPlan() {
+        if (!dailyStudyTime().left) { renderDailyPlan(); return; }
         const plan = state.dailyPlan;
         const entry = plan?.items.find(item => {
           const task = state.tasks.find(current => current.id === item.taskId);
@@ -1873,10 +1886,10 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         }
         if (mode !== 'study') document.querySelector('.mode-btn[data-mode="study"]').click();
         if (startPause.textContent !== 'Продолжить') {
-          const remainingPlanMinutes = plan.items.reduce((total,item) => {
+          const remainingPlanMinutes = Math.min(dailyStudyTime().left, plan.items.reduce((total,item) => {
             const plannedTask = state.tasks.find(current => current.id === item.taskId);
             return total + (plannedTask && !plannedTask.done ? item.minutes : 0);
-          },0);
+          },0));
           activeStudyDuration = null;
           if (remainingPlanMinutes < state.timerDurations.study) {
             const shortenedMinutes = Math.max(1, Math.min(remainingPlanMinutes, entry.minutes));
