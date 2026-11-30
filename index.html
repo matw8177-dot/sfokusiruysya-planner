@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#101312">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="Сфокусируйся 2.0">
+  <meta name="apple-mobile-web-app-title" content="Сфокусируйся 3.0">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
-  <title>Сфокусируйся 2.0 — учебный планировщик</title>
+  <title>Сфокусируйся 3.0 — учебный планировщик</title>
   <style> :root {
   color-scheme: dark;
   --bg: #101312;
@@ -608,6 +608,26 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
   .analytics-periods { width:100%; }
   .analytics-periods button { flex:1; padding:6px 2px; min-height:44px; font-size:13px; }
 }
+
+.assistant { margin-bottom:16px; padding:0 clamp(14px,2vw,20px); }
+.assistant summary { cursor:pointer; display:flex; align-items:center; gap:10px; min-height:54px; list-style:none; }
+.assistant summary::-webkit-details-marker { display:none; }
+.assistant summary:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.assistant-mark { width:32px; height:32px; display:grid; place-items:center; border-radius:var(--radius-sm); color:var(--accent-ink); background:var(--accent-soft); }
+.assistant summary strong { font-size:16px; letter-spacing:-.03em; }
+.assistant summary small { display:block; font-size:9px; color:var(--muted); letter-spacing:.12em; }
+.assistant-chevron { margin-left:auto; color:var(--muted); }
+.assistant[open] .assistant-chevron { transform:rotate(180deg); }
+.assistant-content { padding:0 0 15px; }
+.assistant-content p { margin:2px 0 10px; color:var(--text-secondary); overflow-wrap:anywhere; }
+.assistant-query { margin-top:12px; padding-top:12px; border-top:1px solid var(--line); display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; }
+.assistant-query label { font-size:13px; font-weight:650; }
+.assistant-query select { min-width:0; max-width:100%; width:auto; }
+.assistant-answer { margin-top:10px; }
+@media(max-width:600px) {
+  .assistant-query select { width:100%; font-size:16px; }
+  .assistant .btn { min-height:44px; white-space:normal; }
+}
 </style>
 </head>
 <body>
@@ -615,7 +635,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
     <header class="topbar">
       <a class="brand" href="#focusSection" aria-label="Сфокусируйся — главная">
         <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8 14.4 9.6 21.2 12l-6.8 2.4L12 21.2l-2.4-6.8L2.8 12l6.8-2.4L12 2.8Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg></div>
-        <div class="brand-copy"><strong>Сфокусируйся<span class="brand-version">2.0</span></strong><small>Персональный план учёбы</small></div>
+        <div class="brand-copy"><strong>Сфокусируйся<span class="brand-version">3.0</span></strong><small>Персональный план учёбы</small></div>
       </a>
       <div class="topbar-actions">
         <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить цветовую тему" aria-pressed="false">
@@ -633,6 +653,25 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       <div class="intro-copy"><div class="eyebrow" id="todayLabel"></div><h1 id="greetingLabel">Добро пожаловать</h1><p id="todaySummary">Выбери важное и двигайся в своём темпе.</p></div>
     </div>
 
+    <details class="assistant card" id="assistant" open>
+      <summary><span class="assistant-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2.5 15 9l6.5 3-6.5 3-3 6.5L9 15l-6.5-3L9 9Z"/><circle cx="12" cy="12" r="2"/></svg></span>
+        <span><strong>Твой помощник</strong><small>SMART ASSISTANT</small></span>
+        <svg class="assistant-chevron" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="m4 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      </summary>
+      <div class="assistant-content">
+        <p id="assistantTip"></p><button class="btn btn-primary" type="button" id="assistantAction"></button>
+        <div class="assistant-query">
+          <label for="assistantQuestion">Спроси помощника</label>
+          <select class="field" id="assistantQuestion">
+            <option value="">Выбери вопрос</option><option value="plan">Что мне сегодня делать?</option>
+            <option value="start">С чего лучше начать?</option><option value="deadline">Успеваю ли я к дедлайну?</option>
+            <option value="productivity">Как улучшить продуктивность?</option><option value="time">Сколько времени мне осталось заниматься?</option>
+            <option value="subject">Какой предмет требует больше внимания?</option><option value="progress">Что я уже успел сделать?</option>
+          </select>
+        </div>
+        <div class="assistant-answer" hidden><p id="assistantAnswer" role="status"></p><button class="btn" type="button" id="assistantNext"></button></div>
+      </div>
+    </details>
     <section class="daily-plan" aria-labelledby="dailyPlanHeading">
       <div class="daily-plan-head">
         <h2 class="daily-plan-title" id="dailyPlanHeading">Твой план на сегодня</h2>
@@ -887,8 +926,8 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         document.querySelectorAll('.nav-link').forEach(item => { item.classList.remove('active'); item.removeAttribute('aria-current'); });
         link.classList.add('active'); link.setAttribute('aria-current','page');
       }));
-      eventName.addEventListener('input', () => { state.eventName = eventName.value; persist(); updateCountdown(); });
-      eventDate.addEventListener('change', () => { state.eventDate = eventDate.value; persist(); updateCountdown(); });
+      eventName.addEventListener('input', () => { state.eventName = eventName.value; persist(); updateCountdown(); renderAssistant(); });
+      eventDate.addEventListener('change', () => { state.eventDate = eventDate.value; persist(); updateCountdown(); renderAssistant(); });
       $('#addDeadline').addEventListener('click', () => {
         const target = eventName.value.trim() ? eventDate : eventName;
         target.focus(); target.scrollIntoView({ behavior:'smooth', block:'center' });
@@ -1253,7 +1292,104 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         ${budgetNotice}${statusMessage}${list}${nextHint}${outsideMessage}
         <div class="daily-plan-footer"><p class="daily-plan-note">Время указано ориентировочно, без перерывов.</p><button class="btn btn-primary daily-plan-start" id="startDailyPlan" type="button" ${pending.length ? '' : 'hidden'}>${completedCount ? 'Начать следующую задачу' : 'Начать выполнение плана'}</button></div>`;
         $('#startDailyPlan')?.addEventListener('click', startDailyPlan);
+        renderAssistant();
       }
+      function assistantContext() {
+        const ranked = getSmartRecommendations();
+        const open = new Map(ranked.map(entry => [entry.task.id, entry.task]));
+        const pending = state.dailyPlan?.items.filter(item => open.has(item.taskId)) || [];
+        const stats = analyticsData(Date.now(), '1');
+        const budget = state.dailyAvailableMinutes;
+        const left = Math.max(0, budget - stats.minutes);
+        const first = ranked.find(entry => entry.category === 0) || ranked[0];
+        const eventDays = state.eventName?.trim() && state.eventDate
+          ? localDay(new Date(state.eventDate + 'T12:00:00')) - localDay(Date.now()) : NaN;
+        return {ranked, first, pending, open, stats, budget, left, eventDays,
+          workload:ranked.reduce((sum,entry) => sum + getTaskEstimateMinutes(entry.task),0)};
+      }
+      function assistantAdvice(c, question) {
+        const {first, stats, left, budget, pending, eventDays} = c;
+        const tip = (text, action, task, minutes) => ({text, action, task, minutes});
+        const progress = 'Сегодня выполнено задач: '+stats.completed+'. Завершено учебных сессий: '+stats.count+' ('+stats.minutes+' мин).';
+        const empty = state.tasks.length
+          ? tip('Все задачи выполнены. Можно отдохнуть или записать задачу на завтра.', 'add')
+          : tip('В списке пока пусто. Запиши первое задание, чтобы выбрать, с чего начать.', 'add');
+        const start = () => first ? tip('Начни с «'+first.task.name+'». '+getSmartFocusReason(first,true),'focus',first.task) : empty;
+        const deadline = () => {
+          if (!Number.isFinite(eventDays)) return tip('У главного события пока нет названия или даты. Укажи их, чтобы увидеть оставшееся время.', 'deadline');
+          const when = eventDays < 0 ? 'Дата уже прошла.' : eventDays === 0 ? 'Событие сегодня.' : 'До события дней: '+eventDays+'.';
+          return tip('«'+state.eventName+'». '+when+' Для оценки готовности нужно знать, какие задания относятся к событию и сколько работы осталось.', 'tasks');
+        };
+        const short = Math.min(10,state.timerDurations.study,left,first ? getTaskEstimateMinutes(first.task) : Infinity);
+        const nextStep = () => tip('Сегодня ещё нет завершённых сессий. Попробуй поработать над «'+first.task.name+'» '+short+' мин.', 'short',first.task,short);
+        switch (question) {
+          case 'plan': {
+            if (!first) return empty;
+            if (!pending.length) return tip('В сегодняшнем плане нет открытых задач. Пересоставь его с учётом текущего списка.', 'rebuild');
+            const item = pending[0];
+            return tip('Начни с «'+c.open.get(item.taskId).name+'». В плане на '+(item.partial ? 'часть этой задачи' : 'эту задачу')+' отведено около '+item.minutes+' мин.', 'plan');
+          }
+          case 'start': return start();
+          case 'deadline': return deadline();
+          case 'time': return tip('На сегодня выделено '+budget+' мин. В завершённых сессиях — '+stats.minutes+' мин. Остаток по этим записям — '+left+' мин.', 'analytics');
+          case 'subject': {
+            if (!first) return tip('Открытых задач нет. По одному времени занятий нельзя определить, какой предмет требует внимания.', 'analytics');
+            const subject = first.task.subject;
+            if (!subject) return tip('У первоочередной задачи не указан предмет. Проверь её в списке заданий.', 'tasks');
+            const minutes = analyticsData(Date.now(),'7').subjects.find(([name]) => name === subject)?.[1] || 0;
+            return tip('Сейчас в первую очередь — '+subject+'. По этому предмету стоит начать с «'+first.task.name+'». За 7 дней записано '+minutes+' мин занятий.', 'focus',first.task);
+          }
+          case 'progress': return tip(progress+(stats.streak ? ' Текущая серия учебных дней — '+stats.streak+'.' : ''), 'analytics');
+          case 'productivity':
+            if (!first) return empty;
+            if (!left) return tip('Выбранное время на сегодня уже набрано. Посмотри результаты и сделай перерыв.', 'analytics');
+            if (c.workload > left) return tip('Оставшиеся задачи требуют примерно '+c.workload+' мин. В бюджете осталось '+left+' мин. Выдели время для самого важного в дневном плане.', 'rebuild');
+            if (!stats.count) return nextStep();
+            return tip(progress+' Выбери одну следующую задачу — «'+first.task.name+'».', 'focus',first.task);
+        }
+        if (!first) return empty;
+        if (first.category === 0) return start();
+        const near = c.ranked.find(entry => entry.category === 1 || entry.category === 2);
+        if (near) return tip('«'+near.task.name+'». '+getSmartFocusReason(near,true),'focus',near.task);
+        if (eventDays >= 0 && eventDays <= 3) return deadline();
+        if (!left || c.workload > left) return assistantAdvice(c,'productivity');
+        if (stats.completed || stats.count) return tip(progress+' Посмотри, как распределилось время занятий.', 'analytics');
+        const soon = c.ranked.find(entry => entry.category === 3);
+        if (soon) return tip('«'+soon.task.name+'» нужно выполнить до '+soon.dueDate+'. Начни с одного учебного подхода.', 'focus',soon.task);
+        return nextStep();
+      }
+      function renderAssistant() {
+        const context = assistantContext();
+        const labels = {add:'Добавить задачу', tasks:'Открыть задачи', rebuild:'Пересоставить план',
+          analytics:'Посмотреть аналитику', focus:'Начать фокус-сессию', plan:'Начать выполнение плана',
+          deadline:'Указать дедлайн', timer:'Перейти к таймеру'};
+        const show = (advice, paragraph, button) => {
+          let action = advice.action;
+          const paused = state.timerRemaining > 0 && state.timerRemaining < durationSeconds(state.timerMode);
+          if ((state.timerRunning || paused) && ['focus','short','plan'].includes(action)) action = 'timer';
+          $(paragraph).textContent = action === 'timer' ? advice.text + (state.timerRunning ? ' Сейчас таймер уже идёт.' : ' Текущая сессия на паузе.') : advice.text;
+          const control = $(button);
+          control.textContent = action === 'short' ? 'Начать на '+advice.minutes+' мин' : labels[action];
+          control.onclick = () => {
+            const scroll = selector => $(selector).scrollIntoView({block:'center'});
+            switch (action) {
+              case 'timer': scroll('#timerHeading'); break;
+              case 'tasks': scroll('#tasksHeading'); break;
+              case 'analytics': scroll('#analyticsHeading'); break;
+              case 'deadline': (eventName.value.trim() ? eventDate : eventName).focus(); break;
+              case 'add': $('#taskInput').focus(); break;
+              case 'rebuild': $('#rebuildDailyPlan').click(); scroll('#dailyPlanHeading'); break;
+              case 'plan': startDailyPlan(); break;
+              default: startFocusTask(advice.task,advice.minutes);
+            }
+          };
+        };
+        show(assistantAdvice(context), '#assistantTip','#assistantAction');
+        const question = $('#assistantQuestion').value;
+        $('.assistant-answer').hidden = !question;
+        if (question) show(assistantAdvice(context,question),'#assistantAnswer','#assistantNext');
+      }
+      $('#assistantQuestion').addEventListener('change',renderAssistant);
       function getSmartFocusReason(recommendation, hasOtherTasks) {
         const { category, priority, urgent, dueDate } = recommendation;
         if (category === 0) return 'Срок выполнения этой задачи уже истёк.';
@@ -1465,7 +1601,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         state.timerMode = mode; state.timerRemaining = remaining;
         state.timerRunning = running; state.timerEndsAt = running ? endsAt : null;
         state.activeStudyDuration = mode === 'study' ? activeStudyDuration : null;
-        persist();
+        persist(); renderAssistant();
       }
       function paintTimer() {
         const shownSeconds = Math.ceil(remaining);
@@ -1572,7 +1708,9 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         const recommendations = getSmartRecommendations();
         const recommendation = recommendations.find(item => item.task.id === smartFocusTaskId) || recommendations[0];
         if (!recommendation) { renderSmartFocus(); return; }
-        const task = recommendation.task;
+        startFocusTask(recommendation.task);
+      }
+      function startFocusTask(task, shortMinutes) {
         if (interval && state.focusId !== task.id) {
           const question = mode === 'study'
             ? 'Таймер уже идёт. Переключить текущую задачу в фокусе, не сбрасывая сессию?'
@@ -1587,6 +1725,10 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           return;
         }
         if (mode !== 'study') document.querySelector('.mode-btn[data-mode="study"]').click();
+        if (shortMinutes && shortMinutes < state.timerDurations.study) {
+          activeStudyDuration = shortMinutes;
+          remaining = shortMinutes * 60;
+        }
         startPause.click();
       }
       function startDailyPlan() {
