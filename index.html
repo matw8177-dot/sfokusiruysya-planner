@@ -898,8 +898,10 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       };
       let state = { eventName:'Подготовка к важному дню', eventDate:defaultDeadline(), theme:'dark', tasks:[], focusId:null, taskFilters:{period:'all',subject:'all',status:'all',sort:'urgency'}, sessionDay:todayKey(), sessions:0, sessionHistory:[], timerMode:'study', timerDurations:{...DEFAULT_DURATIONS}, timerRemaining:DEFAULT_DURATIONS.study * 60, timerEndsAt:null, timerRunning:false, dailyAvailableMinutes:60, dailyPlan:null, activeStudyDuration:null };
       let smartFocusTaskId = null;
+      let storedSnapshot;
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        storedSnapshot = localStorage.getItem(STORAGE_KEY);
+        const saved = JSON.parse(storedSnapshot || 'null');
         if (saved && typeof saved === 'object') state = { ...state, ...saved, tasks:Array.isArray(saved.tasks) ? saved.tasks : [] };
       } catch (error) { console.warn('Не удалось прочитать сохранённые данные.', error); }
       state.theme = state.theme === 'dark' ? 'dark' : 'light';
@@ -928,10 +930,82 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       state.timerPaused = !state.timerRunning && (state.timerPaused === true ||
         (state.timerRemaining > 0 && state.timerRemaining < durationSeconds(state.timerMode)));
       if (state.sessionDay !== todayKey()) { state.sessionDay = todayKey(); state.sessions = 0; }
-      const persist = () => {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); $('#saveStatus').textContent = 'Сохранено на устройстве'; }
-        catch (error) { console.warn('Не удалось сохранить данные в браузере.', error); $('#saveStatus').textContent = 'Не удалось сохранить'; }
-      };
+      let writing = false;
+      function storageNotice(message) {
+        $('#saveStatus').textContent = message;
+        setTimeout(() => window.alert(message), 0);
+      }
+      function persist() {
+        if (!writing) throw new Error('Запись вне блокировки');
+        const snapshot = JSON.stringify(state);
+        localStorage.setItem(STORAGE_KEY, snapshot);
+        storedSnapshot = snapshot;
+        $('#saveStatus').textContent = 'Сохранено на устройстве';
+      }
+      const timerVersion = () => JSON.stringify([state.timerMode, state.timerRemaining, state.timerRunning,
+        state.timerPaused, state.timerEndsAt, state.activeStudyDuration, state.timerDurations]);
+      function refreshStorage() {
+        const snapshot = localStorage.getItem(STORAGE_KEY);
+        if (snapshot === storedSnapshot) return false;
+        const latest = JSON.parse(snapshot);
+        if (!latest || !Array.isArray(latest.tasks)) throw new Error('Сохранённое состояние недоступно');
+        const timerBefore = timerVersion();
+        state = {...state, ...latest};
+        storedSnapshot = snapshot;
+        if (timerVersion() !== timerBefore) {
+          if ($('#completionDialog').open) $('#completionDialog').close();
+          restoreTimer();
+        }
+        return true;
+      }
+      function refreshSharedView() {
+        applyTheme(state.theme);
+        if (document.activeElement !== eventName) eventName.value = state.eventName;
+        if (document.activeElement !== eventDate) eventDate.value = state.eventDate;
+        updateCountdown();
+        syncTaskFilters(); renderTasks(); renderFocus();
+        if ($('#historyDialog').open) renderHistory();
+      }
+      // The lock covers the read, mutation and commit. Storage events only refresh the view.
+      function transact(change, guardTimer = false) {
+        if (writing) return change();
+        if (!navigator.locks?.request) {
+          storageNotice('Сохранение недоступно: открой приложение в актуальном Safari или другом браузере с поддержкой блокировок.');
+          return;
+        }
+        const expectedTimer = guardTimer && timerVersion();
+        return navigator.locks.request(STORAGE_KEY, () => {
+          writing = true;
+          let before = JSON.stringify(state);
+          try {
+            const changed = refreshStorage();
+            before = JSON.stringify(state);
+            if (expectedTimer && timerVersion() !== expectedTimer) {
+              storageNotice('Таймер изменился в другой вкладке. Проверь его состояние и повтори действие.');
+            } else change();
+            if (changed) refreshSharedView();
+          } catch (error) {
+            // Restore the last successfully written snapshot and keep form drafts intact.
+            const saved = JSON.parse(storedSnapshot || before);
+            if (saved) state = {...state, ...saved};
+            restoreTimer();
+            storageNotice('Изменение не сохранено. Проверь доступ к хранилищу и повтори действие.');
+            console.warn(error);
+          } finally {
+            writing = false;
+          }
+        }).catch(error => {
+          storageNotice('Браузер не смог открыть хранилище для безопасной записи.');
+          console.warn(error);
+        });
+      }
+      function onWrite(element, type, change, guardTimer = false, capture = null) {
+        element?.addEventListener(type, event => {
+          if (type === 'submit') event.preventDefault();
+          const input = capture ? capture() : {value:element.value, checked:element.checked};
+          transact(() => change(event, input), guardTimer);
+        });
+      }
       function applyTheme(theme) {
         state.theme = theme === 'dark' ? 'dark' : 'light';
         document.documentElement.dataset.theme = state.theme;
@@ -942,7 +1016,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         $('#themeToggle').setAttribute('aria-pressed', String(state.theme === 'dark'));
       }
       applyTheme(state.theme);
-      $('#themeToggle').addEventListener('click', () => { applyTheme(state.theme === 'dark' ? 'light' : 'dark'); persist(); });
+      onWrite($('#themeToggle'), 'click', () => { applyTheme(state.theme === 'dark' ? 'light' : 'dark'); persist(); });
       const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
       const eventName = $('#eventName'), eventDate = $('#eventDate');
       eventName.value = state.eventName || ''; eventDate.value = typeof state.eventDate === 'string' ? state.eventDate : defaultDeadline();
@@ -953,8 +1027,10 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         document.querySelectorAll('.nav-link').forEach(item => { item.classList.remove('active'); item.removeAttribute('aria-current'); });
         link.classList.add('active'); link.setAttribute('aria-current','page');
       }));
-      eventName.addEventListener('input', () => { state.eventName = eventName.value; persist(); updateCountdown(); renderAssistant(); });
-      eventDate.addEventListener('change', () => { state.eventDate = eventDate.value; persist(); updateCountdown(); renderAssistant(); });
+      eventName.addEventListener('blur', () => transact(() => { eventName.value = state.eventName; updateCountdown(); }));
+      onWrite(eventName, 'input', (_, {value}) => { state.eventName = value; persist(); updateCountdown(); renderAssistant(); });
+      eventDate.addEventListener('blur', () => transact(() => { eventDate.value = state.eventDate; updateCountdown(); }));
+      onWrite(eventDate, 'change', (_, {value}) => { state.eventDate = value; persist(); updateCountdown(); renderAssistant(); });
       $('#addDeadline').addEventListener('click', () => {
         const target = eventName.value.trim() ? eventDate : eventName;
         target.focus(); target.scrollIntoView({ behavior:'smooth', block:'center' });
@@ -1126,7 +1202,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         if (!sorted.length) { list.innerHTML = '<li class="empty-state">Начни с небольшого шага: «Прочитать параграф», «Решить 3 задачи» или «Повторить слова».</li>'; return; }
         if (!visible.length) {
           list.innerHTML = '<li class="empty-state">По этим фильтрам заданий нет. <button class="btn" id="resetTaskFilters" type="button">Сбросить фильтры</button></li>';
-          $('#resetTaskFilters').addEventListener('click', resetTaskFilters);
+          onWrite($('#resetTaskFilters'), 'click', resetTaskFilters);
           return;
         }
         list.innerHTML = visible.map(task => `<li class="task-item ${task.done ? 'done' : ''}" data-id="${escapeHtml(task.id)}">
@@ -1139,9 +1215,18 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           const editButton = document.createElement('button'); editButton.type = 'button'; editButton.className = 'edit-task-btn'; editButton.textContent = 'Изменить'; editButton.setAttribute('aria-label', 'Изменить задачу');
           row.querySelector('.task-actions').prepend(editButton);
           editButton.addEventListener('click', () => openTaskEditor(task));
-          row.querySelector('.check').addEventListener('change', (event) => { task.done = event.target.checked; task.completedAt = task.done ? Date.now() : null; smartFocusTaskId = null; if (task.done && state.focusId === task.id) state.focusId = null; persist(); renderTasks(); renderFocus(); });
-          row.querySelector('.focus-task-btn').addEventListener('click', () => { state.focusId = task.id; persist(); renderFocus(); $('#timerHeading').scrollIntoView({ behavior:'smooth', block:'center' }); });
-          row.querySelector('.delete-btn').addEventListener('click', () => { if (task.done) state.archivedCompletions.push(task.completedAt || null); state.tasks = state.tasks.filter(item => item.id !== task.id); if (state.dailyPlan) state.dailyPlan.items = state.dailyPlan.items.filter(item => item.taskId !== task.id); smartFocusTaskId = null; if (state.focusId === task.id) state.focusId = null; persist(); renderTasks(); renderFocus(); });
+          onWrite(row.querySelector('.check'), 'change', (_, {checked}) => { const current = state.tasks.find(item => item.id === task.id);
+            if (!current || current.done === checked) return;
+            current.done = checked; current.completedAt = current.done ? Date.now() : null; smartFocusTaskId = null; if (current.done && state.focusId === task.id) state.focusId = null; persist(); renderTasks(); renderFocus(); });
+          onWrite(row.querySelector('.focus-task-btn'), 'click', () => { if (!state.tasks.some(item => item.id === task.id && !item.done)) return; state.focusId = task.id; persist(); renderFocus(); $('#timerHeading').scrollIntoView({ behavior:'smooth', block:'center' }); });
+          onWrite(row.querySelector('.delete-btn'), 'click', () => {
+            const current = state.tasks.find(item => item.id === task.id);
+            if (!current) return;
+            if (JSON.stringify(current) !== JSON.stringify(task)) {
+              storageNotice('Задача изменилась в другой вкладке. Проверь её перед удалением.');
+              return;
+            }
+            if (current.done) state.archivedCompletions.push(current.completedAt || null); state.tasks = state.tasks.filter(item => item.id !== task.id); if (state.dailyPlan) state.dailyPlan.items = state.dailyPlan.items.filter(item => item.taskId !== task.id); smartFocusTaskId = null; if (state.focusId === task.id) state.focusId = null; persist(); renderTasks(); renderFocus(); });
         });
       }
       function renderHistory() {
@@ -1264,8 +1349,11 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         $('#dailyCustomTime').value = custom ? value : '';
       }
       function renderDailyPlan() {
-        if (!state.dailyPlan || state.dailyPlan.date !== todayKey()) createDailyPlan();
-        syncDailyTimeControls();
+        if (!state.dailyPlan || state.dailyPlan.date !== todayKey()) {
+          if (!writing) return;
+          createDailyPlan();
+        }
+        if (document.activeElement !== $('#dailyCustomTime')) syncDailyTimeControls();
         const content = $('#dailyPlanContent');
         const plan = state.dailyPlan;
         const tasksById = new Map(state.tasks.map(task => [task.id, task]));
@@ -1322,7 +1410,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         <div class="daily-progress"><div class="daily-progress-copy"><span>Выполнено в плане: ${completedCount} из ${items.length}</span><strong>${progress}%</strong></div><div class="daily-progress-track" role="progressbar" aria-label="Выполнение дневного плана" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><span class="daily-progress-fill" style="width:${progress}%"></span></div></div>
         ${budgetNotice}${statusMessage}${list}${nextHint}${outsideMessage}
         <div class="daily-plan-footer"><p class="daily-plan-note">Время указано ориентировочно, без перерывов.</p><button class="btn btn-primary daily-plan-start" id="startDailyPlan" type="button" ${pending.length && time.left > 0 ? '' : 'hidden'}>${completedCount ? 'Начать следующую задачу' : 'Начать выполнение плана'}</button></div>`;
-        $('#startDailyPlan')?.addEventListener('click', startDailyPlan);
+        onWrite($('#startDailyPlan'), 'click', startDailyPlan, true);
         renderAssistant();
       }
       function assistantContext() {
@@ -1389,7 +1477,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         $('#adaptiveLoad').textContent = advice.load;
         $('#adaptiveEvidence').textContent = advice.evidence;
         $('#adaptiveReason').textContent = advice.explanation + ' ' + advice.focusReason;
-        $('#applyAdaptive').onclick = () => applyAdaptiveRecommendations();
+        $('#applyAdaptive').onclick = () => transact(applyAdaptiveRecommendations, true);
       }
       function applyAdaptiveRecommendations() {
         const advice = adaptiveRecommendation(assistantContext());
@@ -1497,8 +1585,11 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
               case 'deadline': (eventName.value.trim() ? eventDate : eventName).focus(); break;
               case 'add': $('#taskInput').focus(); break;
               case 'rebuild': $('#rebuildDailyPlan').click(); scroll('#dailyPlanHeading'); break;
-              case 'plan': startDailyPlan(); break;
-              default: startFocusTask(advice.task,advice.minutes);
+              case 'plan': transact(startDailyPlan, true); break;
+              default: transact(() => {
+                const task = state.tasks.find(item => item.id === advice.task?.id && !item.done);
+                if (task) startFocusTask(task,advice.minutes);
+              }, true);
             }
           };
         };
@@ -1546,7 +1637,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           smartFocusTaskId = recommendations[(selectedIndex + 1) % recommendations.length].task.id;
           renderSmartFocus();
         });
-        $('#startSmartFocus').addEventListener('click', startRecommendedFocus);
+        onWrite($('#startSmartFocus'), 'click', startRecommendedFocus, true);
       }
       function getDueBadge(task, today, weekEnd) {
         const value = task.dueDate;
@@ -1569,7 +1660,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         $('#focusTask').hidden = !task;
         if (task) $('#focusName').textContent = task.name;
       }
-      let editingTaskId = null;
+      let editingTaskId = null, editingBase;
       function openTaskEditor(task) {
         editingTaskId = task.id;
         const subjectSelect = $('#editTaskSubject');
@@ -1583,49 +1674,78 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         $('#editTaskPriority').value = normalizeTaskPriority(task.priority);
         $('#editTaskEstimate').value = normalizeTaskEstimate(task.estimatedMinutes) || '';
         $('#editTaskUrgent').checked = !!task.urgent;
+        editingBase = taskEditValues();
         $('#taskEditDialog').showModal();
       }
-      $('#taskEditForm').addEventListener('submit', event => {
-        event.preventDefault();
-        const task = state.tasks.find(item => item.id === editingTaskId);
-        if (!task) { $('#taskEditDialog').close(); return; }
-        task.name = $('#editTaskName').value.trim();
-        task.subject = $('#editTaskSubject').value;
-        task.dueDate = $('#editTaskDue').value || null;
-        task.urgent = $('#editTaskUrgent').checked;
-        task.priority = normalizeTaskPriority($('#editTaskPriority').value);
-        task.estimatedMinutes = normalizeTaskEstimate($('#editTaskEstimate').value);
-        smartFocusTaskId = null; persist(); $('#taskEditDialog').close(); renderTasks(); renderFocus();
-      });
+      function taskEditValues() {
+        return {
+          name:$('#editTaskName').value.trim(), subject:$('#editTaskSubject').value,
+          dueDate:$('#editTaskDue').value || null, urgent:$('#editTaskUrgent').checked,
+          priority:normalizeTaskPriority($('#editTaskPriority').value),
+          estimatedMinutes:normalizeTaskEstimate($('#editTaskEstimate').value)
+        };
+      }
+      onWrite($('#taskEditForm'), 'submit', (_, {id, base, draft}) => {
+        const task = state.tasks.find(item => item.id === id);
+        if (!task) {
+          storageNotice('Задача удалена в другой вкладке. Твой черновик остался в форме.');
+          return;
+        }
+        const fields = Object.keys(draft).filter(field => draft[field] !== base[field]);
+        const savedValue = field => field === 'priority' ? normalizeTaskPriority(task.priority)
+          : field === 'urgent' ? !!task.urgent : (task[field] ?? null);
+        const conflicts = fields.filter(field => savedValue(field) !== base[field] && savedValue(field) !== draft[field]);
+        if (conflicts.length) {
+          const labels = {name:'название', subject:'предмет', dueDate:'срок', urgent:'срочность', priority:'приоритет', estimatedMinutes:'оценка времени'};
+          storageNotice('В другой вкладке изменены те же поля: '+conflicts.map(field => labels[field]).join(', ')+'. Сохранённая версия и твой черновик остались доступны.');
+          return;
+        }
+        fields.forEach(field => { task[field] = draft[field]; });
+        smartFocusTaskId = null; persist();
+        if (editingTaskId === id && JSON.stringify(taskEditValues()) === JSON.stringify(draft)) $('#taskEditDialog').close();
+        renderTasks(); renderFocus();
+      }, false, () => ({id:editingTaskId, base:editingBase, draft:taskEditValues()}));
       $('#cancelTaskEdit').addEventListener('click', () => $('#taskEditDialog').close());
       $('#closeTaskEdit').addEventListener('click', () => $('#taskEditDialog').close());
-      $('#clearFocus').addEventListener('click', () => { state.focusId = null; persist(); renderFocus(); });
+      onWrite($('#clearFocus'), 'click', () => { state.focusId = null; persist(); renderFocus(); });
       const taskInput = $('#taskInput');
       const resizeTaskInput = () => { taskInput.style.height = 'auto'; taskInput.style.height = taskInput.scrollHeight + 'px'; };
       taskInput.addEventListener('input', resizeTaskInput);
-      $('#taskForm').addEventListener('submit', (event) => {
-        event.preventDefault();
-        const input = $('#taskInput'), dueInput = $('#taskDueDate'), name = input.value.trim(); if (!name) return;
-        state.tasks.push({ id: (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`, name, subject:$('#taskSubject').value, dueDate:dueInput.value || null, priority:normalizeTaskPriority($('#taskPriority').value), urgent:$('#urgentInput').checked, estimatedMinutes:normalizeTaskEstimate($('#taskEstimate').value), done:false, created:Date.now() });
-        smartFocusTaskId = null; input.value = ''; resizeTaskInput(); dueInput.value = ''; $('#taskPriority').value = 'normal'; $('#taskEstimate').value = ''; $('#urgentInput').checked = false; persist(); renderTasks(); input.focus();
-      });
-      $('#dailyTimePreset').addEventListener('change', () => {
-        if ($('#dailyTimePreset').value === 'custom') {
+      function newTaskDraft() {
+        return {
+          name:taskInput.value.trim(), subject:$('#taskSubject').value,
+          dueDate:$('#taskDueDate').value || null, priority:normalizeTaskPriority($('#taskPriority').value),
+          urgent:$('#urgentInput').checked, estimatedMinutes:normalizeTaskEstimate($('#taskEstimate').value)
+        };
+      }
+      onWrite($('#taskForm'), 'submit', (_, draft) => {
+        if (!draft.name) return;
+        const id = globalThis.crypto?.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        state.tasks.push({...draft, id, done:false, created:Date.now()});
+        smartFocusTaskId = null; persist();
+        if (JSON.stringify(newTaskDraft()) === JSON.stringify(draft)) {
+          taskInput.value = ''; resizeTaskInput(); $('#taskDueDate').value = ''; $('#taskPriority').value = 'normal';
+          $('#taskEstimate').value = ''; $('#urgentInput').checked = false; taskInput.focus();
+        }
+        renderTasks();
+      }, false, newTaskDraft);
+      onWrite($('#dailyTimePreset'), 'change', (_, {value}) => {
+        if (value === 'custom') {
           $('#dailyCustomWrap').hidden = false;
           $('#dailyCustomTime').value = state.dailyAvailableMinutes;
           $('#dailyCustomTime').focus();
           return;
         }
-        state.dailyAvailableMinutes = normalizeAvailableMinutes($('#dailyTimePreset').value);
+        state.dailyAvailableMinutes = normalizeAvailableMinutes(value);
         createDailyPlan(); renderDailyPlan();
       });
-      $('#dailyCustomTime').addEventListener('change', () => {
-        const value = normalizeTaskEstimate($('#dailyCustomTime').value);
+      onWrite($('#dailyCustomTime'), 'change', (_, input) => {
+        const value = normalizeTaskEstimate(input.value);
         if (!value) { $('#dailyCustomTime').value = state.dailyAvailableMinutes; return; }
         state.dailyAvailableMinutes = value;
-        createDailyPlan(); renderDailyPlan();
+        syncDailyTimeControls(); createDailyPlan(); renderDailyPlan();
       });
-      $('#rebuildDailyPlan').addEventListener('click', () => { createDailyPlan(); renderDailyPlan(); });
+      onWrite($('#rebuildDailyPlan'), 'click', () => { createDailyPlan(); renderDailyPlan(); });
       function syncTaskFilters() {
         document.querySelectorAll('[data-task-period]').forEach(button => {
           const active = button.dataset.taskPeriod === state.taskFilters.period;
@@ -1646,23 +1766,22 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       });
       if (!Array.from(taskSubjectFilter.options).some(option => option.value === state.taskFilters.subject)) state.taskFilters.subject = 'all';
       syncTaskFilters();
-      document.querySelectorAll('[data-task-period]').forEach(button => button.addEventListener('click', () => {
+      document.querySelectorAll('[data-task-period]').forEach(button => onWrite(button, 'click', () => {
         state.taskFilters.period = button.dataset.taskPeriod; syncTaskFilters(); persist(); renderTasks();
       }));
-      taskSubjectFilter.addEventListener('change', () => { state.taskFilters.subject = taskSubjectFilter.value; persist(); renderTasks(); });
-      $('#taskStatusFilter').addEventListener('change', () => { state.taskFilters.status = $('#taskStatusFilter').value; persist(); renderTasks(); });
-      $('#taskSort').addEventListener('change', () => {
-        state.taskFilters.sort = $('#taskSort').value;
+      onWrite(taskSubjectFilter, 'change', (_, {value}) => { state.taskFilters.subject = value; persist(); renderTasks(); });
+      onWrite($('#taskStatusFilter'), 'change', (_, {value}) => { state.taskFilters.status = value; persist(); renderTasks(); });
+      onWrite($('#taskSort'), 'change', (_, {value}) => {
+        state.taskFilters.sort = value;
         persist(); renderTasks();
       });
-      renderTasks(); renderFocus();
       let renderedTaskDay = todayKey();
       setInterval(() => {
         const day = todayKey();
         if (day !== renderedTaskDay) {
           renderedTaskDay = day;
           smartFocusTaskId = null;
-          renderTasks();
+          transact(() => { renderTasks(); renderFocus(); });
         }
       }, 30000);
 
@@ -1683,8 +1802,8 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         document.querySelectorAll('.mode-btn').forEach(button => {
           button.textContent = (button.dataset.mode === 'study' ? 'Учёба' : 'Отдых') + ' · ' + state.timerDurations[button.dataset.mode] + ' мин';
         });
-        $('#studyDuration').value = state.timerDurations.study;
-        $('#breakDuration').value = state.timerDurations.break;
+        if (document.activeElement !== $('#studyDuration')) $('#studyDuration').value = state.timerDurations.study;
+        if (document.activeElement !== $('#breakDuration')) $('#breakDuration').value = state.timerDurations.break;
       }
       function setDurationInputsDisabled(disabled) {
         document.querySelectorAll('.duration-input').forEach(input => { input.disabled = disabled; });
@@ -1705,9 +1824,9 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
             placeDurationCaretAtEnd(input);
           }
         });
-        input.addEventListener('change', () => {
+        onWrite(input, 'change', (_, {value}) => {
           const changedMode = input.dataset.duration;
-          const raw = Number(input.value);
+          const raw = Number(value);
           if (!Number.isSafeInteger(raw) || raw < 1 || raw > MAX_DURATION_MINUTES) {
             input.value = state.timerDurations[changedMode];
             placeDurationCaretAtEnd(input);
@@ -1724,7 +1843,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
             paintTimer();
           }
           $('#timerNote').textContent = 'Новая длительность сохранена.';
-        });
+        }, true);
       });
       function saveTimer(running, paused = false) {
         state.timerMode = mode; state.timerRemaining = remaining;
@@ -1782,9 +1901,15 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       function updateRunningTimer() {
         if (!endsAt) return;
         remaining = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
-        paintTimer(); if (remaining <= 0) finishTimer();
+        paintTimer();
+        if (remaining <= 0 && navigator.locks?.request) {
+          const expectedEnd = endsAt;
+          transact(() => {
+            if (state.timerRunning && state.timerEndsAt === expectedEnd) finishTimer();
+          });
+        }
       }
-      startPause.addEventListener('click', () => {
+      onWrite(startPause, 'click', () => {
         if (interval) {
           remaining = Math.max(0, (endsAt - Date.now()) / 1000);
           clearInterval(interval); interval = null; endsAt = null;
@@ -1798,42 +1923,59 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         paintTimer();
         startPause.textContent = 'Пауза'; setDurationInputsDisabled(true); $('#timerNote').textContent = mode === 'study' ? 'Ты справишься. Просто продолжай.' : 'Небольшая передышка — часть работы.';
         interval = setInterval(updateRunningTimer, 250);
-      });
-      $('#resetTimer').addEventListener('click', () => { clearInterval(interval); interval = null; endsAt = null; activeStudyDuration = null; remaining = state.timerDurations[mode] * 60; saveTimer(false); startPause.textContent = 'Старт'; setDurationInputsDisabled(false); $('#timerNote').textContent = 'Один шаг за раз — у тебя получится.'; paintTimer(); });
-      document.querySelectorAll('.mode-btn').forEach(button => button.addEventListener('click', () => {
+      }, true);
+      onWrite($('#resetTimer'), 'click', () => { clearInterval(interval); interval = null; endsAt = null; activeStudyDuration = null; remaining = state.timerDurations[mode] * 60; saveTimer(false); startPause.textContent = 'Старт'; setDurationInputsDisabled(false); $('#timerNote').textContent = 'Один шаг за раз — у тебя получится.'; paintTimer(); }, true);
+      document.querySelectorAll('.mode-btn').forEach(button => onWrite(button, 'click', () => {
         clearInterval(interval); interval = null; endsAt = null; activeStudyDuration = null; mode = button.dataset.mode; remaining = state.timerDurations[mode] * 60; setDurationInputsDisabled(false);
         saveTimer(false);
         syncTimerMode();
         startPause.textContent = 'Старт'; $('#timerCaption').textContent = mode === 'study' ? 'Время учиться' : 'Время выдохнуть'; $('#timerNote').textContent = 'Один шаг за раз — у тебя получится.'; paintTimer();
-      }));
+      }, true));
       $('#completionClose').addEventListener('click', () => $('#completionDialog').close());
-      $('#completionNext').addEventListener('click', () => {
+      onWrite($('#completionNext'), 'click', () => {
         const nextMode = mode === 'study' ? 'break' : 'study';
         $('#completionDialog').close();
         document.querySelector('.mode-btn[data-mode="' + nextMode + '"]').click();
         startPause.click();
-      });
-      $('#completionContinue').addEventListener('click', () => {
+      }, true);
+      onWrite($('#completionContinue'), 'click', () => {
         $('#completionDialog').close();
         $('#resetTimer').click();
         startPause.click();
-      });
+      }, true);
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden && interval && endsAt) updateRunningTimer();
       });
-      $('#sessionCount').textContent = state.sessions || 0;
-      if (state.timerRunning && Number.isFinite(state.timerEndsAt)) {
-        endsAt = state.timerEndsAt;
-        remaining = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
-        if (remaining > 0) {
-          interval = setInterval(updateRunningTimer, 250); startPause.textContent = 'Пауза'; setDurationInputsDisabled(true);
-          $('#timerNote').textContent = mode === 'study' ? 'Ты справишься. Просто продолжай.' : 'Небольшая передышка — часть работы.';
-        } else finishTimer();
-      } else {
-        state.timerRunning = false; state.timerEndsAt = null;
-        if (state.timerPaused && remaining > 0) { startPause.textContent = 'Продолжить'; $('#timerNote').textContent = 'Пауза — нажми, когда будешь готов(а).'; }
+      function restoreTimer() {
+        clearInterval(interval); interval = null;
+        mode = state.timerMode === 'break' ? 'break' : 'study';
+        activeStudyDuration = state.activeStudyDuration;
+        endsAt = state.timerRunning && Number.isFinite(state.timerEndsAt) ? state.timerEndsAt : null;
+        remaining = endsAt ? Math.max(0, (endsAt - Date.now())/1000)
+          : Math.max(0, Math.min(durationSeconds(mode), state.timerRemaining ?? durationSeconds(mode)));
+        updateModeLabels();
+        setDurationInputsDisabled(!!endsAt);
+        startPause.textContent = endsAt ? 'Пауза' : state.timerPaused && remaining > 0 ? 'Продолжить' : 'Старт';
+        $('#timerNote').textContent = endsAt ? (mode === 'study' ? 'Ты справишься. Просто продолжай.' : 'Небольшая передышка — часть работы.')
+          : state.timerPaused ? 'Пауза — нажми, когда будешь готов(а).' : 'Один шаг за раз — у тебя получится.';
+        $('#sessionCount').textContent = state.sessionDay === todayKey() ? state.sessions || 0 : 0;
+        if (endsAt) interval = setInterval(updateRunningTimer, 250);
+        paintTimer();
       }
-      paintTimer();
+      restoreTimer();
+      if (navigator.locks?.request) {
+        transact(() => {
+          if (endsAt && endsAt <= Date.now()) finishTimer();
+          refreshSharedView();
+        });
+        window.addEventListener('storage', event => {
+          if (event.key !== STORAGE_KEY) return;
+          transact(refreshSharedView);
+        });
+      } else {
+        renderTasks(); renderFocus();
+        $('#saveStatus').textContent = 'Для безопасного сохранения нужен актуальный браузер';
+      }
       function startRecommendedFocus() {
         const recommendations = getSmartRecommendations();
         const recommendation = recommendations.find(item => item.task.id === smartFocusTaskId) || recommendations[0];
