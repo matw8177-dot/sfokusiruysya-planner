@@ -50,12 +50,20 @@ def row(page, name):
         has=page.locator(".task-name", has_text=re.compile(f"^{re.escape(name)}$")))
 
 
+async def open_screen(page, route):
+    link = page.locator(f'.nav-link[data-route="{route}"]')
+    if await link.count() and await link.get_attribute("aria-current") != "page":
+        await link.click()
+
+
 async def add(page, title):
+    await open_screen(page, "tasks")
     await page.locator("#taskInput").fill(title)
     await page.locator("#taskForm").evaluate("(form) => form.requestSubmit()")
 
 
 async def edit(page, name, field, value):
+    await open_screen(page, "tasks")
     await row(page, name).locator(".edit-task-btn").click()
     await page.locator(field).fill(value)
 
@@ -88,6 +96,7 @@ async def two_add(a, b):
     await add(b, "B")
     await names(b, [t["name"] for t in TASKS] + ["A", "B"])
     await b.reload()
+    await open_screen(b, "tasks")
     await expect(b.locator(".task-item")).to_have_count(7)
 
 
@@ -118,17 +127,20 @@ async def same_field(a, b):
 
 async def deleted_task(a, b):
     await edit(b, "Задача 1", "#editTaskName", "Черновик удалённой")
+    await open_screen(a, "tasks")
     await row(a, "Задача 1").locator(".delete-btn").click()
     await expect(row(a, "Задача 1")).to_have_count(0)
     await submit(b)
     await b.wait_for_function("() => window.auditDialogs.some(s => s.includes('удалена'))")
     await expect(b.locator("#editTaskName")).to_have_value("Черновик удалённой")
     await b.reload()
+    await open_screen(b, "tasks")
     await expect(b.locator(".task-item")).to_have_count(4)
     assert all(t["id"] != "seed-1" for t in (await stored(b))["tasks"])
 
 
 async def finish_study(a, b):
+    await asyncio.gather(open_screen(a, "focus"), open_screen(b, "focus"))
     await a.locator("#startPause").click()
     await expect(b.locator("#startPause")).to_have_text("Пауза")
     end = (await stored(a))["timerEndsAt"]
@@ -149,18 +161,23 @@ async def single_session(a, b):
 
 
 async def shared_settings(a, b):
+    await open_screen(b, "tasks")
     await b.locator("#taskInput").fill("Несохранённый ввод")
     await a.locator("#dailyTimePreset").select_option("30")
+    await open_screen(b, "home")
     await expect(b.locator("#dailyTimePreset")).to_have_value("30")
+    await asyncio.gather(open_screen(a, "tasks"), open_screen(b, "tasks"))
     await row(a, "Задача 1").locator(".check").check()
     await expect(row(b, "Задача 1").locator(".check")).to_be_checked()
     await expect(b.locator("#taskInput")).to_have_value("Несохранённый ввод")
+    await open_screen(b, "home")
     await b.locator("#rebuildDailyPlan").click()
     await expect(a.locator("#dailyPlanContent")).to_contain_text("30 мин")
 
 
 async def actual_minutes(a, b):
     await finish_study(a, b)
+    await open_screen(b, "home")
     await b.locator("#rebuildDailyPlan").click()
     await expect(b.locator("#dailyPlanContent")).to_contain_text("Остаток — 16 мин")
     await b.wait_for_function("""key => JSON.parse(localStorage.getItem(key)).dailyPlan.items

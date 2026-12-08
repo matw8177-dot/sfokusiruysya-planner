@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#101312">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="Сфокусируйся 3.0">
+  <meta name="apple-mobile-web-app-title" content="Сфокусируйся 4.0">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
-  <title>Сфокусируйся 3.0 — учебный планировщик</title>
+  <title>Сфокусируйся 4.0 — учебный планировщик</title>
   <style> :root {
   color-scheme: dark;
   --bg: #101312;
@@ -128,7 +128,6 @@ button:disabled,input:disabled,select:disabled { cursor: not-allowed; opacity: .
 .nav-link svg { width:15px; height:15px; }
 .nav-link:hover { color:var(--text); }
 .nav-link.active { color:var(--accent-ink); }
-.nav-link.active::after { position:absolute; content:""; height:2px; left:12px; right:12px; bottom:-1px; border-radius:2px; background:var(--accent); }
 .page-intro { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin:0 0 22px; }
 .intro-copy { min-width:0; }
 .intro-copy > .eyebrow { margin-bottom:7px; }
@@ -224,7 +223,6 @@ input[type=date] {
 .task-estimate-field { display:grid; gap:5px; color:var(--muted); font-size:10px; font-weight:650; }
 .task-estimate-field input { width:100%; }
 .task-estimate-hint { margin:0; color:var(--muted); font-size:10px; line-height:1.45; }
-.layout { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:start; }
 .card { min-width:0; border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--surface); box-shadow:var(--shadow); }
 .focus-card { padding:22px 26px 24px; scroll-margin-top:calc(env(safe-area-inset-top,0px) + 18px); }
 .tasks-card { padding:24px 26px; scroll-margin-top:calc(env(safe-area-inset-top,0px) + 18px); }
@@ -485,7 +483,6 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
   .topbar { gap:10px; }
   .theme-toggle { width:40px; min-height:40px; padding:0; }
   .theme-toggle .theme-label { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
-  .app-nav { margin:15px 0 21px; }
   .nav-link { flex:1; min-height:40px; }
   .page-intro { margin-bottom:17px; }
   .page-intro h1 { font-size:28px; }
@@ -556,7 +553,6 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
   .topbar { gap:7px; }
   .brand { gap:8px; }
   .brand-copy strong { font-size:14px; }
-  .app-nav { margin-bottom:18px; }
   .page-intro h1 { font-size:26px; }
   .deadline { padding:17px 14px; }
   .time-unit strong { font-size:24px; }
@@ -637,77 +633,63 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
 .adaptive-values span { font-size:12px; color:var(--text-secondary); }
 .adaptive-values strong { display:block; font-size:17px; color:var(--text); }
 .adaptive p { font-size:13px; }
+
+/* The same screen nodes stay mounted while navigation hides inactive screens. */
+.shell { display:grid; grid-template-columns:154px minmax(0,1fr); gap:22px 24px; align-items:start; }
+.topbar { grid-column:1/-1; }
+.app-screen { grid-column:2; grid-row:2; min-width:0; }
+.nav-dock { grid-column:1; grid-row:2; position:sticky; top:max(12px,env(safe-area-inset-top,0px)); min-width:0; }
+.app-nav { display:grid; gap:4px; margin:0; padding:6px; border:1px solid var(--line); background:var(--surface); border-radius:var(--radius-lg); }
+.nav-link { justify-content:flex-start; border-radius:var(--radius-sm); }
+.nav-link.active { background:var(--accent-soft); }
+.topbar-actions .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; text-decoration:none; min-height:44px; }
+.topbar-actions svg { width:18px; height:18px; }
+#openSettings[aria-current="page"] { color:var(--accent-ink); background:var(--accent-soft); }
+#miniTimer { display:flex; align-items:center; justify-content:space-between; gap:6px; text-decoration:none; margin-bottom:8px; min-height:44px; }
+#miniTime { font-variant-numeric:tabular-nums; }
+.settings-card { padding:clamp(16px,3vw,30px); }
+.settings-card h2 { font-size:14px; margin:16px 0 8px; }
+.settings-card .theme-toggle { width:auto; padding:0 12px; }
+.settings-card .theme-toggle .theme-label { position:static; width:auto; height:auto; clip:auto; }
+@media (max-width:760px) {
+  .shell { display:block; padding-bottom:calc(80px + env(safe-area-inset-bottom,0px)); }
+  .shell.has-mini-timer { padding-bottom:calc(130px + env(safe-area-inset-bottom,0px)); }
+  .topbar { margin-bottom:16px; }
+  .nav-dock { position:fixed; z-index:5; inset:auto 0 0; padding:4px max(5px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(5px,env(safe-area-inset-left,0px)); background:var(--surface); border-top:1px solid var(--line); }
+  .app-nav { grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; padding:0; border:0; border-radius:0; }
+  .nav-link { justify-content:center; flex-direction:column; gap:3px; min-height:51px; padding:4px 0; font-size:10px; }
+  .nav-link svg { width:19px; height:19px; }
+  #miniTimer { margin:0 0 4px; }
+  #quickTask span { display:none; }
+}
 </style>
 </head>
 <body>
   <main class="shell">
     <header class="topbar">
-      <a class="brand" href="#focusSection" aria-label="Сфокусируйся — главная">
+      <a class="brand" href="#home" data-route="home" aria-label="Сфокусируйся — главная">
         <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8 14.4 9.6 21.2 12l-6.8 2.4L12 21.2l-2.4-6.8L2.8 12l6.8-2.4L12 2.8Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg></div>
-        <div class="brand-copy"><strong>Сфокусируйся<span class="brand-version">3.0</span></strong><small>Персональный план учёбы</small></div>
+        <div class="brand-copy"><strong>Сфокусируйся<span class="brand-version">4.0</span></strong><small>Персональный план учёбы</small></div>
       </a>
       <div class="topbar-actions">
-        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить цветовую тему" aria-pressed="false">
-          <svg class="moon-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.2 15.1A8.4 8.4 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <svg class="sun-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-          <span class="theme-label" id="themeLabel">Тёмная тема</span>
-        </button>
+        <button class="btn" type="button" id="quickTask" aria-label="Добавить задачу"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Добавить задачу</span></button>
+        <a class="btn" href="#settings" data-route="settings" id="openSettings" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 3-.8 2.5-2.5 1L4.3 6l-2 3.4 1.8 1.9v2.8L2.3 16l2 3.4 2.4-.5 2.5 1 .8 2.1h4l.8-2.1 2.5-1 2.4.5 2-3.4-1.8-1.9v-2.8l1.8-1.9-2-3.4-2.4.5-2.5-1L14 3Z"/><circle cx="12" cy="12.5" r="3"/></svg></a>
       </div>
     </header>
-    <nav class="app-nav" aria-label="Разделы планировщика">
-      <a class="nav-link active" href="#focusSection" aria-current="page"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7v9.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V10Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 20.5v-6h6v6" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Главная</a>
-      <a class="nav-link" href="#tasksSection"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 5h12M8 12h12M8 19h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="m3.5 5 .9.9 1.6-1.8M3.5 12l.9.9L6 11.1M3.5 19l.9.9L6 18.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Задания</a>
-    </nav>
+    <div class="nav-dock">
+      <a class="btn" href="#focus" data-route="focus" id="miniTimer" hidden><span id="miniMode"></span><strong id="miniTime"></strong></a>
+      <nav class="app-nav" aria-label="Разделы планировщика">
+        <a class="nav-link" href="#home" data-route="home"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7v9.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V10Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 20.5v-6h6v6" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Главная</span></a>
+        <a class="nav-link" href="#tasks" data-route="tasks"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 5h12M8 12h12M8 19h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="m3.5 5 .9.9 1.6-1.8M3.5 12l.9.9L6 11.1M3.5 19l.9.9L6 18.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Задачи</span></a>
+        <a class="nav-link" href="#focus" data-route="focus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span>Фокус</span></a>
+        <a class="nav-link" href="#progress" data-route="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M6 16v-4m6 4V8m6 8V4"/></svg><span>Прогресс</span></a>
+        <a class="nav-link" href="#assistant" data-route="assistant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z"/></svg><span>Помощник</span></a>
+      </nav>
+    </div>
+    <div class="app-screen" data-screen="home" aria-labelledby="greetingLabel">
     <div class="page-intro">
       <div class="intro-copy"><div class="eyebrow" id="todayLabel"></div><h1 id="greetingLabel">Добро пожаловать</h1><p id="todaySummary">Выбери важное и двигайся в своём темпе.</p></div>
     </div>
-
-    <details class="assistant card" id="assistant" open>
-      <summary><span class="assistant-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2.5 15 9l6.5 3-6.5 3-3 6.5L9 15l-6.5-3L9 9Z"/><circle cx="12" cy="12" r="2"/></svg></span>
-        <span><strong>Твой помощник</strong><small>SMART ASSISTANT</small></span>
-        <svg class="assistant-chevron" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="m4 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-      </summary>
-      <div class="assistant-content">
-        <p id="assistantTip"></p><button class="btn btn-primary" type="button" id="assistantAction"></button>
-        <div class="assistant-query">
-          <label for="assistantQuestion">Спроси помощника</label>
-          <select class="field" id="assistantQuestion">
-            <option value="">Выбери вопрос</option><option value="plan">Что мне сегодня делать?</option>
-            <option value="start">С чего лучше начать?</option><option value="deadline">Успеваю ли я к дедлайну?</option>
-            <option value="productivity">Как улучшить продуктивность?</option><option value="time">Сколько времени мне осталось заниматься?</option>
-            <option value="subject">Какой предмет требует больше внимания?</option><option value="progress">Что я уже успел сделать?</option>
-            <option value="adaptiveLoad">Какую нагрузку выбрать сегодня?</option>
-            <option value="adaptiveTime">Сколько времени мне лучше заниматься?</option>
-            <option value="adaptiveFocus">Какой режим фокуса мне подходит?</option>
-            <option value="adaptiveOverflow">Что делать, если задач слишком много?</option>
-          </select>
-        </div>
-        <p id="assistantQuestionFull" hidden></p>
-        <details class="adaptive" id="adaptivePlan">
-          <summary>Адаптивный план</summary>
-          <div class="adaptive-values">
-            <span>На сегодня<strong id="adaptiveMinutes"></strong></span>
-            <span>Фокус-сессия<strong id="adaptiveSession"></strong></span>
-            <span>Оценка<strong id="adaptiveLoad"></strong></span>
-          </div>
-          <p id="adaptiveEvidence"></p><p id="adaptiveReason"></p>
-          <button class="btn" type="button" id="applyAdaptive">Применить рекомендации</button>
-          <p id="adaptiveStatus" role="status"></p>
-        </details>
-        <div class="assistant-answer" hidden><p id="assistantAnswer" role="status"></p><button class="btn" type="button" id="assistantNext"></button></div>
-      </div>
-    </details>
-    <section class="daily-plan" aria-labelledby="dailyPlanHeading">
-      <div class="daily-plan-head">
-        <h2 class="daily-plan-title" id="dailyPlanHeading">Твой план на сегодня</h2>
-        <div class="daily-plan-actions"><button class="btn" id="rebuildDailyPlan" type="button">Пересоставить план</button></div>
-      </div>
-      <div class="daily-plan-settings">
-        <label class="daily-plan-setting" for="dailyTimePreset"><span>Доступное время сегодня</span><select class="field" id="dailyTimePreset"><option value="30">30 минут</option><option value="60">60 минут</option><option value="90">90 минут</option><option value="120">120 минут</option><option value="180">180 минут</option><option value="custom">Своё значение</option></select></label>
-        <label class="daily-plan-setting daily-custom-setting" for="dailyCustomTime" id="dailyCustomWrap" hidden><span>Свое время, минут</span><input class="field" id="dailyCustomTime" type="number" inputmode="numeric" min="1" max="1440" step="1"></label>
-      </div>
-      <div id="dailyPlanContent" aria-live="polite"></div>
-    </section>
 
     <section class="deadline" aria-labelledby="deadlineHeading">
       <div>
@@ -733,35 +715,22 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       <div class="smart-focus-content" id="smartFocusContent" aria-live="polite"></div>
     </section>
 
-    <div class="layout">
-      <section class="card focus-card" id="focusSection" aria-labelledby="timerHeading">
-        <div class="section-head"><h1 class="section-title" id="timerHeading">Время для фокуса</h1><div class="timer-head-tools"><div class="session-count">Сегодня: <strong id="sessionCount">0</strong> сессий</div><button class="history-btn" id="historyButton" type="button">История</button></div></div>
-        <div class="focus-task" id="focusTask" hidden>
-          <div class="focus-icon" aria-hidden="true">◎</div><div class="focus-copy"><div class="eyebrow">Сейчас в фокусе</div><div class="focus-name" id="focusName"></div></div>
-          <button class="clear-focus" id="clearFocus" type="button" aria-label="Снять задачу с фокуса">×</button>
-        </div>
-        <div class="timer-wrap">
-          <div class="modes" role="group" aria-label="Режим таймера">
-            <button class="mode-btn active" type="button" data-mode="study" aria-pressed="true">Учеба · 25 мин</button>
-            <button class="mode-btn" type="button" data-mode="break" aria-pressed="false">Отдых · 5 мин</button>
-          </div>
-          <div class="timer-settings" aria-label="Настройка длительности таймера">
-            <div class="duration-setting"><label for="studyDuration">Учёба, мин</label><input class="duration-input" id="studyDuration" data-duration="study" type="text" inputmode="numeric" pattern="[0-9]*" value="25"></div>
-            <div class="duration-setting"><label for="breakDuration">Отдых, мин</label><input class="duration-input" id="breakDuration" data-duration="break" type="text" inputmode="numeric" pattern="[0-9]*" value="5"></div>
-          </div>
-          <div class="clock" id="clockRing" role="timer" aria-label="25 минут 00 секунд">
-            <div class="clock-inner"><span class="timer-time" id="timerDisplay">25:00</span><span class="timer-caption" id="timerCaption">Время учиться</span></div>
-          </div>
-          <div class="timer-actions">
-            <button class="btn btn-primary" type="button" id="startPause">Старт</button>
-            <button class="btn" type="button" id="resetTimer">Сброс</button>
-          </div>
-          <div class="timer-note" id="timerNote">Один шаг за раз — у тебя получится.</div>
-        </div>
-      </section>
+    <section class="daily-plan" aria-labelledby="dailyPlanHeading">
+      <div class="daily-plan-head">
+        <h2 class="daily-plan-title" id="dailyPlanHeading">Твой план на сегодня</h2>
+        <div class="daily-plan-actions"><button class="btn" id="rebuildDailyPlan" type="button">Пересоставить план</button></div>
+      </div>
+      <div class="daily-plan-settings">
+        <label class="daily-plan-setting" for="dailyTimePreset"><span>Доступное время сегодня</span><select class="field" id="dailyTimePreset"><option value="30">30 минут</option><option value="60">60 минут</option><option value="90">90 минут</option><option value="120">120 минут</option><option value="180">180 минут</option><option value="custom">Своё значение</option></select></label>
+        <label class="daily-plan-setting daily-custom-setting" for="dailyCustomTime" id="dailyCustomWrap" hidden><span>Свое время, минут</span><input class="field" id="dailyCustomTime" type="number" inputmode="numeric" min="1" max="1440" step="1"></label>
+      </div>
+      <div id="dailyPlanContent" aria-live="polite"></div>
+    </section>
 
+    </div>
+    <div class="app-screen" data-screen="tasks" aria-labelledby="tasksHeading" hidden>
       <section class="card tasks-card" id="tasksSection" aria-labelledby="tasksHeading">
-        <div class="section-head"><h2 class="section-title" id="tasksHeading">Учебные задачи</h2><div class="task-head-actions"><span class="task-count" id="taskCount">0 задач</span><button class="export-btn" id="exportTasks" type="button">Экспорт</button></div></div>
+        <div class="section-head"><h2 class="section-title" id="tasksHeading">Учебные задачи</h2><div class="task-head-actions"><span class="task-count" id="taskCount">0 задач</span></div></div>
         <div class="task-overview" id="taskOverview" hidden><div class="task-overview-copy"><span id="taskProgressText">0 выполнено · 0 в работе</span><span id="taskProgressPercent">0%</span></div><div class="task-progress-track" role="progressbar" aria-label="Выполнение задач" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="taskProgressFill"></span></div></div>
         <form class="task-form" id="taskForm">
           <label class="task-entry-field" for="taskInput"><span>Задача</span><textarea class="field task-entry" id="taskInput" maxlength="120" rows="1" placeholder="Например, решить упражнения 4–6" autocomplete="off" required></textarea></label>
@@ -825,9 +794,39 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         </dialog>
         <div class="footnote"><span>✦</span> <span id="saveStatus">Данные хранятся на устройстве</span> · Маленький прогресс — тоже прогресс</div>
       </section>
+    </div>
+    <div class="app-screen" data-screen="focus" aria-labelledby="timerHeading" hidden>
+      <section class="card focus-card" id="focusSection" aria-labelledby="timerHeading">
+        <div class="section-head"><h1 class="section-title" id="timerHeading">Время для фокуса</h1><div class="timer-head-tools"><div class="session-count">Сегодня: <strong id="sessionCount">0</strong> сессий</div></div></div>
+        <div class="focus-task" id="focusTask" hidden>
+          <div class="focus-icon" aria-hidden="true">◎</div><div class="focus-copy"><div class="eyebrow">Сейчас в фокусе</div><div class="focus-name" id="focusName"></div></div>
+          <button class="clear-focus" id="clearFocus" type="button" aria-label="Снять задачу с фокуса">×</button>
+        </div>
+        <div class="timer-wrap">
+          <div class="modes" role="group" aria-label="Режим таймера">
+            <button class="mode-btn active" type="button" data-mode="study" aria-pressed="true">Учеба · 25 мин</button>
+            <button class="mode-btn" type="button" data-mode="break" aria-pressed="false">Отдых · 5 мин</button>
+          </div>
+          <div class="timer-settings" aria-label="Настройка длительности таймера">
+            <div class="duration-setting"><label for="studyDuration">Учёба, мин</label><input class="duration-input" id="studyDuration" data-duration="study" type="text" inputmode="numeric" pattern="[0-9]*" value="25"></div>
+            <div class="duration-setting"><label for="breakDuration">Отдых, мин</label><input class="duration-input" id="breakDuration" data-duration="break" type="text" inputmode="numeric" pattern="[0-9]*" value="5"></div>
+          </div>
+          <div class="clock" id="clockRing" role="timer" aria-label="25 минут 00 секунд">
+            <div class="clock-inner"><span class="timer-time" id="timerDisplay">25:00</span><span class="timer-caption" id="timerCaption">Время учиться</span></div>
+          </div>
+          <div class="timer-actions">
+            <button class="btn btn-primary" type="button" id="startPause">Старт</button>
+            <button class="btn" type="button" id="resetTimer">Сброс</button>
+          </div>
+          <div class="timer-note" id="timerNote">Один шаг за раз — у тебя получится.</div>
+        </div>
+      </section>
+
+    </div>
+    <div class="app-screen" data-screen="progress" aria-labelledby="analyticsHeading" hidden>
       <section class="card analytics" aria-labelledby="analyticsHeading">
         <div class="analytics-head">
-          <h2 class="section-title" id="analyticsHeading">Твоя продуктивность</h2>
+          <h2 class="section-title" id="analyticsHeading">Твоя продуктивность</h2><button class="history-btn" id="historyButton" type="button">История</button>
           <div class="analytics-periods" role="group" aria-label="Период аналитики">
             <button type="button" data-span="1" aria-pressed="false">Сегодня</button>
             <button type="button" data-span="7" aria-pressed="true">7 дней</button>
@@ -855,6 +854,58 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           <div class="dialog-actions"><button class="btn" id="closeHistoryDone" type="button">Готово</button></div>
         </div>
       </dialog>
+    </div>
+    <div class="app-screen" data-screen="assistant" aria-labelledby="assistantScreenHeading" hidden>
+      <h1 class="sr-only" id="assistantScreenHeading">Помощник</h1>
+    <details class="assistant card" id="assistant" open>
+      <summary><span class="assistant-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2.5 15 9l6.5 3-6.5 3-3 6.5L9 15l-6.5-3L9 9Z"/><circle cx="12" cy="12" r="2"/></svg></span>
+        <span><strong>Твой помощник</strong><small>SMART ASSISTANT</small></span>
+        <svg class="assistant-chevron" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="m4 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      </summary>
+      <div class="assistant-content">
+        <p id="assistantTip"></p><button class="btn btn-primary" type="button" id="assistantAction"></button>
+        <div class="assistant-query">
+          <label for="assistantQuestion">Спроси помощника</label>
+          <select class="field" id="assistantQuestion">
+            <option value="">Выбери вопрос</option><option value="plan">Что мне сегодня делать?</option>
+            <option value="start">С чего лучше начать?</option><option value="deadline">Успеваю ли я к дедлайну?</option>
+            <option value="productivity">Как улучшить продуктивность?</option><option value="time">Сколько времени мне осталось заниматься?</option>
+            <option value="subject">Какой предмет требует больше внимания?</option><option value="progress">Что я уже успел сделать?</option>
+            <option value="adaptiveLoad">Какую нагрузку выбрать сегодня?</option>
+            <option value="adaptiveTime">Сколько времени мне лучше заниматься?</option>
+            <option value="adaptiveFocus">Какой режим фокуса мне подходит?</option>
+            <option value="adaptiveOverflow">Что делать, если задач слишком много?</option>
+          </select>
+        </div>
+        <p id="assistantQuestionFull" hidden></p>
+        <details class="adaptive" id="adaptivePlan">
+          <summary>Адаптивный план</summary>
+          <div class="adaptive-values">
+            <span>На сегодня<strong id="adaptiveMinutes"></strong></span>
+            <span>Фокус-сессия<strong id="adaptiveSession"></strong></span>
+            <span>Оценка<strong id="adaptiveLoad"></strong></span>
+          </div>
+          <p id="adaptiveEvidence"></p><p id="adaptiveReason"></p>
+          <button class="btn" type="button" id="applyAdaptive">Применить рекомендации</button>
+          <p id="adaptiveStatus" role="status"></p>
+        </details>
+        <div class="assistant-answer" hidden><p id="assistantAnswer" role="status"></p><button class="btn" type="button" id="assistantNext"></button></div>
+      </div>
+    </details>
+    </div>
+    <div class="app-screen" data-screen="settings" aria-labelledby="settingsHeading" hidden>
+      <section class="card settings-card" aria-labelledby="settingsHeading">
+        <h1 class="section-title" id="settingsHeading">Настройки</h1>
+        <h2>Оформление</h2>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить цветовую тему" aria-pressed="false">
+          <svg class="moon-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.2 15.1A8.4 8.4 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="sun-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <span class="theme-label" id="themeLabel">Тёмная тема</span>
+        </button>
+        <h2>Данные</h2>
+        <button class="export-btn" id="exportTasks" type="button">Экспорт</button>
+      </section>
+    </div>
       <dialog class="task-dialog" id="completionDialog">
         <div class="dialog-form">
           <div class="dialog-head"><h3 id="completionTitle">Сессия завершена</h3></div>
@@ -862,7 +913,6 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           <div class="dialog-actions"><button class="btn" id="completionClose" type="button">Закончить</button><button class="btn" id="completionContinue" type="button">Продолжить</button><button class="btn btn-primary" id="completionNext" type="button">Начать отдых</button></div>
         </div>
       </dialog>
-    </div>
   </main>
 
   <script>
@@ -1023,10 +1073,52 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       $('#todayLabel').textContent = new Intl.DateTimeFormat('ru-RU', { weekday:'long', day:'numeric', month:'long' }).format(new Date());
       const hour = new Date().getHours();
       $('#greetingLabel').textContent = hour >= 5 && hour < 12 ? 'Доброе утро' : hour >= 12 && hour < 18 ? 'Добрый день' : 'Добрый вечер';
-      document.querySelectorAll('.nav-link').forEach(link => link.addEventListener('click', () => {
-        document.querySelectorAll('.nav-link').forEach(item => { item.classList.remove('active'); item.removeAttribute('aria-current'); });
-        link.classList.add('active'); link.setAttribute('aria-current','page');
+      const screens = [...document.querySelectorAll('[data-screen]')];
+      const routeLinks = [...document.querySelectorAll('[data-route]')];
+      let currentScreen;
+      function updateMiniTimer() {
+        const visible = currentScreen !== 'focus' && (state.timerRunning || state.timerPaused);
+        $('#miniTimer').hidden = !visible;
+        $('.shell').classList.toggle('has-mini-timer', visible);
+        if (!visible) return;
+        $('#miniMode').textContent = state.timerPaused ? 'Пауза' : state.timerMode === 'break' ? 'Отдых' : 'Учёба';
+        $('#miniTime').textContent = $('#timerDisplay').textContent;
+      }
+      function showScreen(route, push = true) {
+        const screen = screens.find(item => item.dataset.screen === route) || screens[0];
+        if (screen.dataset.screen === currentScreen) return;
+        currentScreen = screen.dataset.screen;
+        screens.forEach(item => { item.hidden = item !== screen; });
+        routeLinks.forEach(link => {
+          if (!link.matches('.nav-link,#openSettings')) return;
+          const selected = link.dataset.route === currentScreen;
+          link.classList.toggle('active', selected);
+          if (selected) link.setAttribute('aria-current','page');
+          else link.removeAttribute('aria-current');
+        });
+        if (push) history.pushState(null, '', '#' + currentScreen);
+        updateMiniTimer();
+        window.scrollTo({top:0, behavior:'instant'});
+      }
+      function showLocation() {
+        const hash = location.hash.slice(1);
+        showScreen(({focusSection:'focus', tasksSection:'tasks'})[hash] || hash, false);
+      }
+      function reveal(target, focus = false) {
+        const screen = target.closest('[data-screen]');
+        if (screen) showScreen(screen.dataset.screen);
+        if (focus) target.focus();
+        else target.scrollIntoView({block:'center'});
+      }
+      routeLinks.forEach(link => link.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        showScreen(link.dataset.route);
       }));
+      window.addEventListener('popstate', showLocation);
+      window.addEventListener('hashchange', showLocation);
+      $('#quickTask').addEventListener('click', () => reveal($('#taskInput'), true));
+      showLocation();
       eventName.addEventListener('blur', () => transact(() => { eventName.value = state.eventName; updateCountdown(); }));
       onWrite(eventName, 'input', (_, {value}) => { state.eventName = value; persist(); updateCountdown(); renderAssistant(); });
       eventDate.addEventListener('blur', () => transact(() => { eventDate.value = state.eventDate; updateCountdown(); }));
@@ -1218,7 +1310,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           onWrite(row.querySelector('.check'), 'change', (_, {checked}) => { const current = state.tasks.find(item => item.id === task.id);
             if (!current || current.done === checked) return;
             current.done = checked; current.completedAt = current.done ? Date.now() : null; smartFocusTaskId = null; if (current.done && state.focusId === task.id) state.focusId = null; persist(); renderTasks(); renderFocus(); });
-          onWrite(row.querySelector('.focus-task-btn'), 'click', () => { if (!state.tasks.some(item => item.id === task.id && !item.done)) return; state.focusId = task.id; persist(); renderFocus(); $('#timerHeading').scrollIntoView({ behavior:'smooth', block:'center' }); });
+          onWrite(row.querySelector('.focus-task-btn'), 'click', () => { if (!state.tasks.some(item => item.id === task.id && !item.done)) return; state.focusId = task.id; persist(); renderFocus(); reveal($('#timerHeading')); });
           onWrite(row.querySelector('.delete-btn'), 'click', () => {
             const current = state.tasks.find(item => item.id === task.id);
             if (!current) return;
@@ -1576,14 +1668,14 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           const control = $(button);
           control.textContent = action === 'short' ? 'Начать на '+advice.minutes+' мин' : labels[action];
           control.onclick = () => {
-            const scroll = selector => $(selector).scrollIntoView({block:'center'});
+            const scroll = selector => reveal($(selector));
             switch (action) {
               case 'adaptive': $('#adaptivePlan').open = true; scroll('#adaptivePlan'); break;
               case 'timer': scroll('#timerHeading'); break;
               case 'tasks': scroll('#tasksHeading'); break;
               case 'analytics': scroll('#analyticsHeading'); break;
-              case 'deadline': (eventName.value.trim() ? eventDate : eventName).focus(); break;
-              case 'add': $('#taskInput').focus(); break;
+              case 'deadline': reveal(eventName.value.trim() ? eventDate : eventName, true); break;
+              case 'add': reveal($('#taskInput'), true); break;
               case 'rebuild': $('#rebuildDailyPlan').click(); scroll('#dailyPlanHeading'); break;
               case 'plan': transact(startDailyPlan, true); break;
               default: transact(() => {
@@ -1849,12 +1941,13 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         state.timerMode = mode; state.timerRemaining = remaining;
         state.timerRunning = running; state.timerPaused = paused; state.timerEndsAt = running ? endsAt : null;
         state.activeStudyDuration = mode === 'study' ? activeStudyDuration : null;
-        persist(); renderAssistant();
+        persist(); renderAssistant(); updateMiniTimer();
       }
       function paintTimer() {
         const shownSeconds = Math.ceil(remaining);
         const mins = Math.floor(shownSeconds / 60), secs = shownSeconds % 60;
         display.textContent = `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+        updateMiniTimer();
         const progress = Math.max(0, Math.min(100, remaining / durationSeconds(mode) * 100));
         ring.style.setProperty('--progress', `${progress}%`);
         ring.setAttribute('aria-label', `${mins} минут ${secs} секунд`);
@@ -1991,7 +2084,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         }
         state.focusId = task.id;
         persist(); renderFocus();
-        $('#timerHeading').scrollIntoView({ behavior:'smooth', block:'center' });
+        reveal($('#timerHeading'));
         if (interval) {
           if (mode === 'break') $('#timerNote').textContent = 'Задача выбрана. Учебная сессия начнётся после отдыха.';
           return;
@@ -2021,7 +2114,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         }
         state.focusId = task.id;
         persist(); renderFocus();
-        $('#timerHeading').scrollIntoView({ behavior:'smooth', block:'center' });
+        reveal($('#timerHeading'));
         if (interval) {
           if (mode === 'break') $('#timerNote').textContent = 'Задача выбрана. Учебная сессия начнётся после отдыха.';
           return;
