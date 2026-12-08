@@ -658,10 +658,14 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
 .settings-card .theme-toggle .theme-label { position:static; width:auto; height:auto; clip:auto; }
 @media (max-width:760px) {
   html,body { height:100%; overflow:hidden; }
+  /* Any area outside the mobile shell continues the dock color. */
+  html { background:var(--surface); }
+  body { background:transparent; }
+  html.standalone .shell { height:100lvh; }
   .shell {
     --screen-gutter:18px;
     width:100%; height:100vh; height:100dvh; min-height:0; padding:0;
-    height:var(--standalone-viewport,100dvh);
+    background:var(--bg);
     grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto;
     align-items:stretch; gap:0;
   }
@@ -2168,17 +2172,8 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
     })();
   </script>
   <script>
-    // Standalone iOS can report a visible height different from CSS viewport units.
-    if (window.visualViewport && (navigator.standalone || matchMedia('(display-mode: standalone)').matches)) {
-      const viewport = window.visualViewport;
-      const syncViewport = () => {
-        if (viewport.scale === 1 && viewport.height > 0) {
-          document.documentElement.style.setProperty('--standalone-viewport', viewport.height + 'px');
-        }
-      };
-      viewport.addEventListener('resize', syncViewport);
-      window.addEventListener('pageshow', syncViewport);
-      syncViewport();
+    if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) {
+      document.documentElement.classList.add('standalone');
     }
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {
