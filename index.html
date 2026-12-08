@@ -998,17 +998,38 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
   position:relative; isolation:isolate; overflow:hidden;
 }
 :root[data-design="lime"] .deadline { border-color:color-mix(in srgb,var(--accent) 26%,var(--line)); }
-:root[data-design="lime"] :is(.deadline,.smart-focus-card,.assistant-feature)::before {
-  content:""; position:absolute; inset:0 0 0 auto; width:min(66%,280px); height:auto; z-index:-1; pointer-events:none;
-  background:
-    radial-gradient(ellipse 66% 126% at 112% -12%,transparent 42%,var(--lime-glow) 53%,var(--lime-edge) 59%,var(--lime-glow) 66%,transparent 84%),
-    radial-gradient(ellipse 88% 126% at 120% 126%,transparent 44%,var(--lime-edge) 56%,var(--lime-glow) 66%,transparent 86%),
-    radial-gradient(ellipse 66% 72% at 101% 49%,var(--lime-glow),transparent 90%);
-  -webkit-mask-image:linear-gradient(to right,transparent,#000 64%);
-  mask-image:linear-gradient(to right,transparent,#000 64%);
-  opacity:.72;
+:root[data-design="lime"] .smart-focus-card::before {
+  content:""; position:absolute; inset:0 0 0 auto; width:min(50%,220px); height:auto; z-index:-1; pointer-events:none;
+  background:radial-gradient(ellipse at 98% 20%,var(--lime-glow),transparent 65%);
 }
-:root[data-design="lime"] .smart-focus-card::before { opacity:.42; }
+:root[data-design="lime"] .deadline::before { content:none; }
+.lime-ribbon,.lime-wave-clip { display:none; }
+.lime-ribbon-defs { position:absolute; width:0; height:0; pointer-events:none; }
+:root[data-design="lime"] {
+  --ribbon-shadow:color-mix(in srgb,var(--accent) 10%,var(--bg));
+  --ribbon-mid:color-mix(in srgb,var(--accent) 45%,var(--bg));
+  --ribbon-crest:color-mix(in srgb,var(--accent-hover) 84%,#fff);
+}
+:root[data-design="lime"] .lime-ribbon {
+  display:block; position:absolute; pointer-events:none; z-index:-1; overflow:hidden;
+}
+:root[data-design="lime"] .lime-deadline {
+  inset:0 0 0 auto; width:min(42%,190px); height:100%; opacity:.92;
+  mask-image:linear-gradient(to right,transparent 4%,#000 46%);
+}
+:root[data-design="lime"] .deadline .countdown strong,
+:root[data-design="lime"] .assistant-feature p { text-shadow:0 1px 5px var(--bg); }
+:root[data-design="lime"] .lime-assistant {
+  inset:0 0 auto auto; width:min(66%,250px); height:82%; opacity:.88;
+  mask-image:linear-gradient(112deg,transparent 4%,#000 57%,#000 81%,transparent 100%);
+}
+:root[data-design="lime"] .analytics-stat { isolation:isolate; }
+:root[data-design="lime"] .lime-stat { inset:auto 0 0 auto; width:48px; height:34px; }
+:root[data-design="lime"] .lime-wave-clip {
+  display:block; position:absolute; inset:7px; overflow:hidden; border-radius:50%; pointer-events:none;
+}
+:root[data-design="lime"] .lime-focus-wave { z-index:auto; inset:auto 0 0; width:100%; height:34%; }
+:root[data-theme="light"][data-design="lime"] :is(.lime-ribbon,.lime-wave-clip) { opacity:.62; }
 :root[data-design="lime"] .shell :is(.btn,.history-btn,.deadline-add,.mode-btn,.period-filter,.analytics-periods button) { border-radius:999px; }
 :root[data-design="lime"] :is(.btn-primary,.add-btn) { box-shadow:0 4px 20px var(--lime-glow); }
 :root[data-design="lime"] .lime-home-stats {
@@ -1072,7 +1093,6 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
   display:block; padding:var(--compact-pad); border:1px solid var(--line);
   border-radius:var(--personal-radius,var(--radius-md)); background:linear-gradient(150deg,var(--surface),var(--lime-tint));
 }
-:root[data-design="lime"] .assistant-feature::before { opacity:.43; }
 :root[data-design="lime"] .assistant-feature p { color:var(--text); max-width:42ch; }
 :root[data-design="lime"] .assistant-quick { display:grid; grid-template-columns:minmax(0,1fr); gap:5px; }
 :root[data-design="lime"] .assistant-quick .btn { text-align:left; border-radius:var(--radius-sm); }
@@ -1113,6 +1133,78 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
 </style>
 </head>
 <body>
+  <!-- Static, shared ribbon shapes. All four silhouettes use cubic Bézier curves. -->
+  <svg class="lime-ribbon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="lime-fold-depth" x1="13%" y1="0%" x2="95%" y2="43%">
+        <stop offset="0" stop-color="var(--ribbon-shadow)" stop-opacity=".12"/>
+        <stop offset=".37" stop-color="var(--ribbon-mid)" stop-opacity=".76"/>
+        <stop offset=".66" stop-color="var(--accent)" stop-opacity=".93"/>
+        <stop offset="1" stop-color="var(--ribbon-shadow)" stop-opacity=".38"/>
+      </linearGradient>
+      <linearGradient id="lime-wave-depth" x1="18%" y1="2%" x2="73%" y2="93%">
+        <stop offset="0" stop-color="var(--accent)" stop-opacity=".92"/>
+        <stop offset=".39" stop-color="var(--ribbon-mid)" stop-opacity=".8"/>
+        <stop offset="1" stop-color="var(--ribbon-shadow)" stop-opacity=".16"/>
+      </linearGradient>
+      <radialGradient id="lime-fold-sheen" cx="73%" cy="28%" r="67%">
+        <stop offset="0" stop-color="var(--ribbon-crest)" stop-opacity=".84"/>
+        <stop offset=".36" stop-color="var(--accent)" stop-opacity=".27"/>
+        <stop offset="1" stop-color="var(--ribbon-mid)" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="lime-ribbon-edge" x1="0%" y1="0%" x2="100%" y2="70%">
+        <stop offset="0" stop-color="var(--accent)" stop-opacity="0"/>
+        <stop offset=".27" stop-color="var(--accent)" stop-opacity=".9"/>
+        <stop offset=".62" stop-color="var(--ribbon-crest)"/>
+        <stop offset="1" stop-color="var(--accent)" stop-opacity="0"/>
+      </linearGradient>
+      <filter id="lime-ribbon-glow" x="-35%" y="-50%" width="170%" height="200%" color-interpolation-filters="sRGB">
+        <feGaussianBlur stdDeviation="3.9"/>
+      </filter>
+
+      <path id="lime-deadline-back" d="M25-17C94 22 75 84 114 101C135 108 148 76 150 56L166 219C145 206 148 136 120 135C87 134 88 228 33 239C74 196 46 125 71 96C94 68 64 37 25-17Z"/>
+      <path id="lime-deadline-front" d="M50-18C104 5 113 40 122 73C132 106 155 94 162 65L165 213C151 169 143 122 121 116C93 109 83 180 38 223C63 172 55 132 83 104C106 80 78 35 50-18Z"/>
+      <path id="lime-deadline-edge" d="M50-18C104 5 113 40 122 73C132 106 155 94 162 65M38 223C83 180 93 109 121 116C143 122 151 169 165 213"/>
+      <symbol id="lime-deadline-art" viewBox="0 0 160 220">
+        <use href="#lime-deadline-back" fill="url(#lime-wave-depth)" opacity=".68"/>
+        <use href="#lime-deadline-front" fill="url(#lime-fold-depth)"/>
+        <use href="#lime-deadline-front" fill="url(#lime-fold-sheen)"/>
+        <use href="#lime-deadline-edge" fill="none" stroke="var(--accent)" stroke-width="8" opacity=".8" filter="url(#lime-ribbon-glow)"/>
+        <use href="#lime-deadline-edge" fill="none" stroke="url(#lime-ribbon-edge)" stroke-width="1.25"/>
+      </symbol>
+
+      <path id="lime-focus-back" d="M-9 40C39-5 72 3 109 25C144 46 177 52 224 31L225 93H-10Z"/>
+      <path id="lime-focus-front" d="M-10 42C41 3 63 13 100 35C145 63 181 64 230 37L230 79H-10Z"/>
+      <path id="lime-focus-edge" d="M-10 42C41 3 63 13 100 35C145 63 181 64 230 37"/>
+      <symbol id="lime-focus-art" viewBox="0 0 220 78">
+        <use href="#lime-focus-back" fill="url(#lime-fold-depth)" opacity=".5"/>
+        <use href="#lime-focus-front" fill="url(#lime-wave-depth)"/>
+        <use href="#lime-focus-front" fill="url(#lime-fold-sheen)" opacity=".44"/>
+        <use href="#lime-focus-edge" fill="none" stroke="var(--accent)" stroke-width="7" filter="url(#lime-ribbon-glow)"/>
+        <use href="#lime-focus-edge" fill="none" stroke="url(#lime-ribbon-edge)" stroke-width="1.4"/>
+      </symbol>
+
+      <path id="lime-stat-fold" d="M1 43C24 39 29 22 36 17C45 10 54 13 64 1C63 17 58 31 50 42Z"/>
+      <path id="lime-stat-edge" d="M1 43C24 39 29 22 36 17C45 10 54 13 64 1"/>
+      <symbol id="lime-stat-art" viewBox="0 0 62 41">
+        <use href="#lime-stat-fold" fill="url(#lime-fold-depth)"/>
+        <use href="#lime-stat-fold" fill="url(#lime-fold-sheen)"/>
+        <use href="#lime-stat-edge" fill="none" stroke="var(--accent)" stroke-width="6" opacity=".72" filter="url(#lime-ribbon-glow)"/>
+        <use href="#lime-stat-edge" fill="none" stroke="url(#lime-ribbon-edge)" stroke-width="1.25"/>
+      </symbol>
+
+      <path id="lime-assistant-back" d="M-12 17C41 25 86 82 128 71C179 59 157 19 200-9H235C193 17 204 91 139 98C80 103 41 43-12 41Z"/>
+      <path id="lime-assistant-front" d="M-9 24C52 24 97 91 150 71C189 56 184 18 215-3L234-9C219 28 201 78 150 83C92 91 40 47-9 38Z"/>
+      <path id="lime-assistant-edge" d="M-9 24C52 24 97 91 150 71C189 56 184 18 215-3"/>
+      <symbol id="lime-assistant-art" viewBox="0 0 220 106">
+        <use href="#lime-assistant-back" fill="url(#lime-wave-depth)" opacity=".65"/>
+        <use href="#lime-assistant-front" fill="url(#lime-fold-depth)"/>
+        <use href="#lime-assistant-front" fill="url(#lime-fold-sheen)"/>
+        <use href="#lime-assistant-edge" fill="none" stroke="var(--accent)" stroke-width="8" opacity=".84" filter="url(#lime-ribbon-glow)"/>
+        <use href="#lime-assistant-edge" fill="none" stroke="url(#lime-ribbon-edge)" stroke-width="1.5"/>
+      </symbol>
+    </defs>
+  </svg>
   <main class="shell">
     <header class="topbar">
       <a class="brand" href="#home" data-route="home" aria-label="Сфокусируйся — главная">
@@ -1141,6 +1233,7 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
     </div>
 
     <section class="deadline" data-home-block="deadline" aria-labelledby="deadlineHeading">
+      <svg class="lime-ribbon lime-deadline" viewBox="0 0 160 220" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#lime-deadline-art"/></svg>
       <div>
         <div class="deadline-head"><span class="live-dot" aria-hidden="true"></span><span class="eyebrow" id="deadlineHeading">Твой главный дедлайн</span></div>
         <label class="sr-only" for="eventName">Название события</label>
@@ -1235,6 +1328,7 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
             <div class="duration-setting"><label for="breakDuration">Отдых, мин</label><input class="duration-input" id="breakDuration" data-duration="break" type="text" inputmode="numeric" pattern="[0-9]*" value="5"></div>
           </div>
           <div class="clock" id="clockRing" role="timer" aria-label="25 минут 00 секунд">
+            <div class="lime-wave-clip" aria-hidden="true"><svg class="lime-ribbon lime-focus-wave" viewBox="0 0 220 78" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#lime-focus-art"/></svg></div>
             <div class="clock-inner"><svg class="lime-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5c1 8-4 13-9 13-3 0-5-2-5-5 0-5 6-7 14-8Z"/><path d="M4 20c4-5 7-7 11-10"/></svg><span class="timer-time" id="timerDisplay">25:00</span><span class="timer-caption" id="timerCaption">Время учиться</span></div>
           </div>
           <div class="timer-actions">
@@ -1258,10 +1352,10 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
           </div>
         </div>
         <div class="analytics-stats">
-          <div class="analytics-stat"><svg class="lime-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><small>Время в фокусе</small><strong id="aMinutes"></strong></div>
-          <div class="analytics-stat"><svg class="lime-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m8 12 3 3 5-6"/></svg><small>Выполнено задач</small><strong id="aTasks"></strong></div>
-          <div class="analytics-stat"><svg class="lime-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="3"/><path d="M8 3v6m8-6v6M4 10h16"/></svg><small>Учебные сессии</small><strong id="aSessions"></strong></div>
-          <div class="analytics-stat"><svg class="lime-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5 5 10a5 5 0 1 1-10 0c0-2 2-4 3-5-.2 2 1 3 2 3 2-3 1-5 0-8Z"/></svg><small>Серия дней подряд</small><strong id="aStreak"></strong></div>
+          <div class="analytics-stat"><svg class="lime-ribbon lime-stat" viewBox="0 0 62 41" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#lime-stat-art"/></svg><svg class="lime-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><small>Время в фокусе</small><strong id="aMinutes"></strong></div>
+          <div class="analytics-stat"><svg class="lime-ribbon lime-stat" viewBox="0 0 62 41" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#lime-stat-art"/></svg><svg class="lime-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m8 12 3 3 5-6"/></svg><small>Выполнено задач</small><strong id="aTasks"></strong></div>
+          <div class="analytics-stat"><svg class="lime-ribbon lime-stat" viewBox="0 0 62 41" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#lime-stat-art"/></svg><svg class="lime-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="3"/><path d="M8 3v6m8-6v6M4 10h16"/></svg><small>Учебные сессии</small><strong id="aSessions"></strong></div>
+          <div class="analytics-stat"><svg class="lime-ribbon lime-stat" viewBox="0 0 62 41" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#lime-stat-art"/></svg><svg class="lime-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5 5 10a5 5 0 1 1-10 0c0-2 2-4 3-5-.2 2 1 3 2 3 2-3 1-5 0-8Z"/></svg><small>Серия дней подряд</small><strong id="aStreak"></strong></div>
         </div>
         <div class="analytics-columns">
           <figure><h3>Учебная активность</h3><div id="activityChart"></div><figcaption id="chartDetail" aria-live="polite"></figcaption></figure>
@@ -1287,7 +1381,7 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
         <svg class="assistant-chevron" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="m4 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
       </summary>
       <div class="assistant-content">
-        <div class="assistant-feature"><p id="assistantTip"></p><button class="btn btn-primary" type="button" id="assistantAction"></button></div>
+        <div class="assistant-feature"><svg class="lime-ribbon lime-assistant" viewBox="0 0 220 106" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#lime-assistant-art"/></svg><p id="assistantTip"></p><button class="btn btn-primary" type="button" id="assistantAction"></button></div>
         <div class="assistant-quick" role="group" aria-label="Быстрые вопросы">
           <button type="button" class="btn" data-question="plan" aria-pressed="false">Что делать сегодня?</button>
           <button type="button" class="btn" data-question="deadline" aria-pressed="false">Успеваю к дедлайну?</button>

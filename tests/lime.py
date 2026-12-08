@@ -6,6 +6,8 @@ from playwright.async_api import async_playwright, expect
 from acceptance import KEY, URL, open_screen
 from appearance import choose, root_attr
 
+RIBBONS_PER_SCREEN = {"home": 1, "tasks": 0, "focus": 1, "progress": 4, "assistant": 1}
+
 
 async def scenario(browser, url, width):
     context = await browser.new_context(viewport={"width":width,"height":820})
@@ -29,11 +31,23 @@ async def scenario(browser, url, width):
             await page.locator("#openSettings").click()
             await choose(page,"theme",mode)
             await root_attr(page,"theme",mode)
-            for route in ("home","tasks","focus","progress","assistant"):
+            for route, ribbon_count in RIBBONS_PER_SCREEN.items():
                 await open_screen(page,route)
                 active = page.locator('[data-screen]:visible')
                 await expect(active).to_have_count(1)
                 assert await active.evaluate("el=>el.scrollWidth <= el.clientWidth + 1")
+                ribbons = active.locator(".lime-ribbon:visible")
+                await expect(ribbons).to_have_count(ribbon_count)
+                assert await ribbons.evaluate_all("""ribbons => ribbons.every(ribbon => {
+                    const box = ribbon.getBoundingClientRect();
+                    const parent = ribbon.parentElement.getBoundingClientRect();
+                    return ribbon.getAttribute('aria-hidden') === 'true'
+                        && getComputedStyle(ribbon).pointerEvents === 'none'
+                        && getComputedStyle(ribbon.parentElement).overflow === 'hidden'
+                        && box.width > 0 && box.height > 0
+                        && box.left >= parent.left && box.top >= parent.top
+                        && box.right <= parent.right + 1 && box.bottom <= parent.bottom + 1;
+                })""")
                 if width <= 760:
                     dock = await page.locator(".nav-dock").bounding_box()
                     assert abs(dock["y"] + dock["height"] - 820) <= 1, (route,dock)
@@ -71,6 +85,12 @@ async def scenario(browser, url, width):
         await expect(page.locator("#startPause")).to_have_text("Пауза")
         await open_screen(page,"assistant")
         await expect(page.locator("#miniTimer")).to_be_visible()
+        await page.locator("#openSettings").click()
+        await choose(page,"design","premium")
+        await root_attr(page,"design","premium")
+        for route in RIBBONS_PER_SCREEN:
+            await open_screen(page,route)
+            await expect(page.locator(".lime-ribbon:visible")).to_have_count(0)
         assert not errors, errors
     finally:
         await context.close()
