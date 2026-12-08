@@ -22,10 +22,20 @@ async def check_layout(page, width, route):
         body = await page.locator("[data-screen]:visible").bounding_box()
         assert dock["x"] + dock["width"] <= body["x"], (dock, body)
     else:
-        assert abs(dock["y"] + dock["height"] - 800) <= 1, dock
-        await page.evaluate("window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'})")
-        body = await page.locator("[data-screen]:visible").bounding_box()
-        assert body["y"] + body["height"] <= dock["y"] + 1, (dock, body)
+        height = page.viewport_size["height"]
+        assert abs(dock["y"] + dock["height"] - height) <= 1, (route, dock, height)
+        active = page.locator("[data-screen]:visible")
+        area = await active.bounding_box()
+        assert abs(area["y"] + area["height"] - dock["y"]) <= 1, (route, dock, area)
+        assert await active.evaluate("el => el.scrollWidth <= el.clientWidth + 1"), route
+        if route in ("focus", "assistant") and height >= 800:
+            card = await active.locator(".card").bounding_box()
+            assert card["height"] < area["height"] - 16, (route, card, area)
+        # Long content scrolls inside the screen and leaves the shared dock in place.
+        await active.evaluate("el => el.scrollTo({top:el.scrollHeight,behavior:'instant'})")
+        bottom = await page.locator(".nav-dock").bounding_box()
+        assert abs(bottom["y"] - dock["y"]) <= 1, (route, dock, bottom)
+        await active.evaluate("el => el.scrollTo({top:0,behavior:'instant'})")
 
 
 async def scenario(context, url, width):
@@ -41,6 +51,14 @@ async def scenario(context, url, width):
         await screen(page, route)
         await expect(page.locator(f'.nav-link[data-route="{route}"]')).to_have_attribute("aria-current", "page")
         await check_layout(page, width, route)
+    if width in (320, 390, 430):
+        # A short viewport forces overflow even on the timer. Measure again
+        # without any dependence on the height of the current content.
+        await page.set_viewport_size({"width":width, "height":380})
+        for route in ROUTES:
+            await open_screen(page, route)
+            await check_layout(page, width, route)
+        await page.set_viewport_size({"width":width, "height":800})
     await page.locator("#quickTask").click()
     await screen(page, "tasks")
     await expect(page.locator("#taskInput")).to_be_focused()

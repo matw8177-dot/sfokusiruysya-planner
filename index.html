@@ -638,10 +638,9 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
 .adaptive p { font-size:13px; }
 
 /* The same screen nodes stay mounted while navigation hides inactive screens. */
-.shell { display:grid; min-height:100vh; min-height:100svh; grid-template-columns:154px minmax(0,1fr); grid-template-rows:auto 1fr; gap:22px 24px; align-items:start; }
+.shell { display:grid; grid-template-columns:154px minmax(0,1fr); gap:22px 24px; align-items:start; }
 .topbar { grid-column:1/-1; }
 .app-screen { grid-column:2; grid-row:2; min-width:0; }
-.app-screen[data-screen="focus"],.app-screen[data-screen="assistant"] { display:grid; align-self:stretch; grid-template-columns:minmax(0,1fr); }
 #assistant { margin-bottom:0; }
 .clock .timer-time { font-size:min(53px, calc(146cqw / var(--timer-length,5))); }
 .nav-dock { grid-column:1; grid-row:2; position:sticky; top:max(12px,env(safe-area-inset-top,0px)); min-width:0; }
@@ -658,17 +657,37 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
 .settings-card .theme-toggle { width:auto; padding:0 12px; }
 .settings-card .theme-toggle .theme-label { position:static; width:auto; height:auto; clip:auto; }
 @media (max-width:760px) {
-  .shell { display:flex; flex-direction:column; align-items:stretch; gap:0; padding-bottom:calc(80px + env(safe-area-inset-bottom,0px)); }
-  .shell.has-mini-timer { padding-bottom:calc(130px + env(safe-area-inset-bottom,0px)); }
-  .topbar { margin-bottom:16px; }
-  .app-screen { flex:1 0 auto; }
-  .nav-dock { position:fixed; z-index:5; inset:auto 0 0; padding:4px max(5px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(5px,env(safe-area-inset-left,0px)); background:var(--surface); border-top:1px solid var(--line); }
+  html,body { height:100%; overflow:hidden; }
+  .shell {
+    --screen-gutter:18px;
+    width:100%; height:100vh; height:100dvh; min-height:0; padding:0;
+    grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto;
+    align-items:stretch; gap:0;
+  }
+  .topbar,.app-screen {
+    padding-inline: max(var(--screen-gutter),env(safe-area-inset-left,0px)) max(var(--screen-gutter),env(safe-area-inset-right,0px));
+  }
+  .topbar { grid-row:1; padding-top:max(26px,env(safe-area-inset-top,0px)); padding-bottom:16px; }
+  .app-screen {
+    grid-column:1; grid-row:2; min-height:0; padding-bottom:16px;
+    overflow-y:auto; overflow-x:hidden; overscroll-behavior-y:contain;
+  }
+  .nav-dock {
+    grid-column:1; grid-row:3; position:static; z-index:5;
+    padding:4px max(5px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(5px,env(safe-area-inset-left,0px));
+    background:var(--surface); border-top:1px solid var(--line);
+  }
   .app-nav { grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; padding:0; border:0; border-radius:0; }
   .nav-link { justify-content:center; flex-direction:column; gap:3px; min-height:51px; padding:4px 0; font-size:10px; }
   .nav-link svg { width:19px; height:19px; }
   #miniTimer { margin:0 0 4px; }
   #quickTask span { display:none; }
 }
+@media (max-width:600px) {
+  .shell { --screen-gutter:14px; }
+  .topbar { padding-top:max(28px,calc(env(safe-area-inset-top,0px) + 12px)); }
+}
+@media (max-width:380px) { .shell { --screen-gutter:12px; } }
 </style>
 </head>
 <body>
@@ -1086,7 +1105,6 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       function updateMiniTimer() {
         const visible = currentScreen !== 'focus' && (state.timerRunning || state.timerPaused);
         $('#miniTimer').hidden = !visible;
-        $('.shell').classList.toggle('has-mini-timer', visible);
         if (!visible) return;
         $('#miniMode').textContent = state.timerPaused ? 'Пауза' : state.timerMode === 'break' ? 'Отдых' : 'Учёба';
         $('#miniTime').textContent = $('#timerDisplay').textContent;
@@ -1105,6 +1123,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         });
         if (push) history.pushState(null, '', '#' + currentScreen);
         updateMiniTimer();
+        screen.scrollTo({top:0, left:0, behavior:'instant'});
         window.scrollTo({top:0, left:0, behavior:'instant'});
       }
       function showLocation() {
