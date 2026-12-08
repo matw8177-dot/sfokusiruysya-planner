@@ -5,7 +5,7 @@ import sys
 from playwright.async_api import async_playwright, expect
 from acceptance import KEY, URL
 
-DESIGNS = ("premium", "minimal", "ocean", "lavender", "sunset", "cyber")
+DESIGNS = ("premium", "minimal", "ocean", "lavender", "sunset", "lime", "cyber")
 
 
 async def choose(page, kind, value):
@@ -31,7 +31,8 @@ async def scenario(context, url):
     await root_attr(page, "design", "premium")
     await root_attr(page, "theme", "light")
     await expect(page.locator("#theme-light")).to_be_checked()
-    await expect(page.locator(".design-preview")).to_have_count(6)
+    await expect(page.locator(".design-preview")).to_have_count(len(DESIGNS))
+    await expect(page.locator(".collection-option")).to_contain_text("Сейчас бесплатно")
     await page.evaluate("window.appearanceProbe = true")
 
     for mode in ("light", "dark"):
@@ -51,7 +52,7 @@ async def scenario(context, url):
             assert colors[0] == colors[1], colors
             combinations.add(tuple(colors[0]))
             assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        assert len(combinations) == 6
+        assert len(combinations) == len(DESIGNS)
     assert await page.evaluate("window.appearanceProbe === true")
 
     await page.emulate_media(color_scheme="dark")
