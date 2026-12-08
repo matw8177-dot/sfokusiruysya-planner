@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sfokusiruysya-pwa-v25';
+const CACHE_NAME = 'sfokusiruysya-pwa-v26';
 const APP_FILES = [
   './',
   './index.html',

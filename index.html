@@ -657,14 +657,19 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
 .settings-card .theme-toggle { width:auto; padding:0 12px; }
 .settings-card .theme-toggle .theme-label { position:static; width:auto; height:auto; clip:auto; }
 @media (max-width:760px) {
-  html,body { height:100%; overflow:hidden; }
-  /* Any area outside the mobile shell continues the dock color. */
-  html { background:var(--surface); }
-  body { background:transparent; }
-  html.standalone .shell { height:100lvh; }
+  html {
+    --mobile-height:100vh;
+    /* The viewport and shell use the same height so the dock can't be clipped by the page. */
+    height:var(--mobile-height);
+    overflow:visible;
+    background:var(--surface);
+  }
+  @supports (height:100dvh) { html { --mobile-height:100dvh; } }
+  @supports (height:100lvh) { html.standalone { --mobile-height:100lvh; } }
+  body { min-height:0; height:100%; overflow:visible; background:transparent; }
   .shell {
     --screen-gutter:18px;
-    width:100%; height:100vh; height:100dvh; min-height:0; padding:0;
+    width:100%; height:100%; min-height:0; padding:0;
     background:var(--bg);
     grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto;
     align-items:stretch; gap:0;
