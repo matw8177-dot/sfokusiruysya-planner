@@ -265,7 +265,7 @@ input[type=date] {
 .time-unit strong { display:block; color:var(--text); font-size:31px; line-height:1.04; letter-spacing:-.055em; font-weight:660; font-variant-numeric:tabular-nums; }
 .time-unit span { display:block; margin-top:5px; color:var(--muted); font-size:9px; font-weight:650; letter-spacing:.1em; text-transform:uppercase; }
 .time-sep { padding-bottom:12px; color:var(--line); }
-.smart-focus-card { display:grid; gap:11px; padding:17px 20px; margin:0 0 16px; border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--surface); box-shadow:var(--shadow); animation:section-enter .34s ease both; }
+.smart-focus-card { display:grid; gap:11px; padding:17px 20px; margin:0 0 16px; border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--surface); box-shadow:var(--shadow); }
 .smart-focus-heading { display:flex; align-items:center; gap:9px; margin:0; color:var(--text); font-size:14px; font-weight:680; letter-spacing:-.025em; }
 .smart-focus-heading .live-dot { width:6px; height:6px; }
 .smart-focus-content { min-width:0; display:flex; align-items:center; justify-content:space-between; gap:20px; }
@@ -276,7 +276,7 @@ input[type=date] {
 .smart-focus-actions { display:flex; flex:none; align-items:center; justify-content:flex-end; gap:8px; }
 .smart-focus-actions .btn { min-height:36px; white-space:nowrap; font-size:11px; }
 .smart-focus-empty { color:var(--muted); font-size:12px; line-height:1.5; }
-.daily-plan { display:grid; gap:14px; padding:18px 20px; margin:0 0 18px; border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--surface); box-shadow:var(--shadow); animation:section-enter .34s ease both; }
+.daily-plan { display:grid; gap:14px; padding:18px 20px; margin:0 0 18px; border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--surface); box-shadow:var(--shadow); }
 .daily-plan-head { display:flex; align-items:center; justify-content:space-between; gap:14px; }
 .daily-plan-title { margin:0; color:var(--text); font-size:16px; line-height:1.25; letter-spacing:-.035em; font-weight:680; }
 .daily-plan-actions { display:flex; align-items:center; gap:7px; }
@@ -293,7 +293,7 @@ input[type=date] {
 .daily-progress-copy { display:flex; justify-content:space-between; gap:10px; color:var(--muted); font-size:10px; }
 .daily-progress-copy strong { color:var(--accent-ink); }
 .daily-progress-track { height:5px; overflow:hidden; border-radius:999px; background:var(--surface-soft); }
-.daily-progress-fill { display:block; width:0; height:100%; border-radius:inherit; background:var(--accent); transition:width .24s ease; }
+.daily-progress-fill { display:block; width:100%; height:100%; border-radius:inherit; background:var(--accent); transform-origin:left; transform:scaleX(var(--fill,0)); transition:transform var(--motion-time) var(--motion-ease); }
 .daily-plan-list { display:grid; gap:6px; padding:0; margin:0; list-style:none; }
 .daily-plan-item { display:grid; grid-template-columns:22px minmax(0,1fr) auto; align-items:center; gap:9px; min-width:0; padding:9px 10px; border:1px solid var(--line); border-radius:10px; background:var(--surface-raised); }
 .daily-plan-order { display:grid; place-items:center; width:21px; height:21px; border-radius:7px; color:var(--accent-ink); background:var(--accent-soft); font-size:10px; font-weight:700; }
@@ -373,10 +373,10 @@ input[type=date] {
 .duration-input:focus { border-color:var(--accent); outline:0; box-shadow:0 0 0 3px var(--accent-soft); }
 .duration-input:disabled { opacity:.5; cursor:not-allowed; }
 .clock {
-  --progress:100%; max-width:100%; container-type:inline-size; grid-column:2; grid-row:1; width:210px; aspect-ratio:1; border-radius:50%;
+  max-width:100%; container-type:inline-size; grid-column:2; grid-row:1; width:210px; aspect-ratio:1; border-radius:50%;
   display:grid; place-items:center; position:relative; justify-self:center;
-  background:conic-gradient(var(--accent) var(--progress),var(--surface-soft) 0);
-  transition:background .25s linear;
+  background:conic-gradient(var(--accent) var(--progress,100%),var(--surface-soft) 0);
+  transition:--progress var(--motion-time) linear;
 }
 .clock::before { content:""; position:absolute; inset:5px; border:1px solid var(--line); border-radius:50%; background:var(--surface); }
 .clock-inner { position:relative; width:100%; min-width:0; text-align:center; }
@@ -399,7 +399,7 @@ input[type=date] {
 .task-overview-copy { display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--muted); font-size:11px; font-weight:600; }
 .task-overview-copy span:last-child { color:var(--accent-ink); font-variant-numeric:tabular-nums; }
 .task-progress-track { width:100%; height:5px; overflow:hidden; border-radius:999px; background:var(--surface-soft); }
-.task-progress-track > span { display:block; width:0; height:100%; border-radius:inherit; background:var(--accent); transition:width .24s ease; }
+.task-progress-track > span { display:block; width:100%; height:100%; border-radius:inherit; background:var(--accent); transform-origin:left; transform:scaleX(var(--fill,0)); transition:transform var(--motion-time) var(--motion-ease); }
 .task-form {
   display:grid; grid-template-columns:minmax(0,1.35fr) minmax(180px,.8fr) minmax(220px,1fr) 50px;
   gap:10px; margin-top:16px; align-items:end;
@@ -533,12 +533,8 @@ select.field { cursor:pointer; }
 .history-item { padding:10px 11px; border:1px solid var(--line); border-radius:10px; background:var(--surface-raised); font-size:12px; }
 .history-item strong { font-weight:650; }
 .history-item span { display:block; color:var(--muted); font-size:10px; margin-top:3px; }
-@keyframes dialog-enter { from { opacity:0; transform:translateY(8px) scale(.99); } to { opacity:1; transform:translateY(0) scale(1); } }
-@keyframes section-enter { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
-dialog[open] { animation:dialog-enter .17s ease-out; }
-.deadline,.focus-card,.tasks-card { animation:section-enter .34s ease both; }
-.focus-card { animation-delay:.05s; }
-.tasks-card { animation-delay:.1s; }
+@keyframes dialog-enter { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:none; } }
+dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
 @media (max-width:1024px) {
   .shell { width:min(100% - 44px,900px); }
   .deadline { grid-template-columns:minmax(0,1fr); gap:15px; }
@@ -822,7 +818,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
 .task-create-dialog h2 { margin:0; font-size:var(--compact-heading); }
 .task-create-dialog .task-entry { max-height:9em; overflow-y:auto; }
 .task-create-dialog select,.task-filter-toggle select,.daily-plan-setting :is(select,input) { min-height:var(--compact-control); }
-@keyframes task-sheet-enter { from { transform:translateY(12px); opacity:.8; } to { transform:none; opacity:1; } }
+@keyframes task-sheet-enter { from { transform:translateY(10px); opacity:.86; } to { transform:none; opacity:1; } }
 .task-create-dialog #closeTaskCreate { width:var(--compact-control); height:var(--compact-control); }
 .focus-card .session-count { border:0; background:var(--surface-raised); }
 .timer-wrap { row-gap:8px; }
@@ -844,7 +840,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
 .adaptive.card summary::after { float:right; }
 .adaptive.card p { margin:6px 0; overflow-wrap:anywhere; color:var(--text-secondary); }
 @media (max-width:760px) {
-  .task-create-dialog[open] { animation:task-sheet-enter .2s ease-out; }
+  .task-create-dialog[open] { animation:task-sheet-enter var(--motion-time) var(--motion-ease); }
   .task-create-dialog {
     position:fixed; inset:auto 0 0; margin:0; width:100%; max-width:none;
     max-height:calc(100vh - env(safe-area-inset-top,0px) - 12px);
@@ -930,6 +926,31 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
 .home-empty p { margin:0 0 8px; }
 .home-empty a { display:inline-flex; align-items:center; text-decoration:none; }
 .appearance-settings > .btn { min-height:var(--compact-control); }
+
+@property --progress { syntax:"<percentage>"; inherits:false; initial-value:100%; }
+:root { --motion-time:180ms; --motion-ease:cubic-bezier(.2,.7,.25,1); }
+@keyframes screen-in { from { opacity:.62; } to { opacity:1; } }
+@keyframes finish-mark { from { transform:scale(.76); opacity:.65; } to { transform:none; opacity:1; } }
+@keyframes chart-in { from { transform:scaleY(.5); opacity:.65; } to { transform:none; opacity:1; } }
+@keyframes notice-in { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:none; } }
+.app-screen:not([hidden]) { animation:screen-in var(--motion-time) var(--motion-ease); }
+.task-finished .check { animation:finish-mark var(--motion-time) var(--motion-ease); }
+.chart-bars[data-updated] i { transform-origin:bottom; animation:chart-in var(--motion-time) var(--motion-ease); }
+.dialog-head :is(h2,h3) { font-size:var(--compact-heading); letter-spacing:-.035em; }
+:is(.nav-link,.appearance-choice > label,.period-filter,.mode-btn,.analytics-periods button) {
+  transition:background-color var(--motion-time) var(--motion-ease), color var(--motion-time) var(--motion-ease), border-color var(--motion-time) var(--motion-ease);
+}
+:is(.nav-link,.period-filter,.analytics-periods button):active { opacity:.8; }
+.notification {
+  position:fixed; z-index:20; inset:max(12px,calc(env(safe-area-inset-top,0px) + 8px)) 12px auto auto;
+  width:max-content; max-width:min(360px,calc(100vw - 24px)); margin:0; padding:10px 13px;
+  color:var(--text); background:var(--surface-raised);
+  border:1px solid var(--line); border-inline-start:3px solid var(--accent);
+  border-radius:var(--radius-sm); box-shadow:var(--shadow);
+  font-size:13px; font-weight:600; overflow-wrap:anywhere; pointer-events:none;
+  animation:notice-in var(--motion-time) var(--motion-ease);
+}
+.notification[data-kind="error"] { border-inline-start-color:var(--danger); }
 </style>
 </head>
 <body>
@@ -1306,6 +1327,10 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         </div>
       </dialog>
   </main>
+  <div class="notification" id="appNotice" popover="manual" hidden>
+    <div id="noticeStatus" role="status"></div>
+    <div id="noticeError" role="alert"></div>
+  </div>
 
   <script>
     (() => {
@@ -1375,9 +1400,29 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         (state.timerRemaining > 0 && state.timerRemaining < durationSeconds(state.timerMode)));
       if (state.sessionDay !== todayKey()) { state.sessionDay = todayKey(); state.sessions = 0; }
       let writing = false;
+      let noticeTimeout;
+      function notify(message, error = false) {
+        const notice = $('#appNotice');
+        const nativePopover = typeof notice.showPopover === 'function';
+        clearTimeout(noticeTimeout);
+        const host = document.querySelector('dialog[open]') || document.body;
+        if (notice.parentElement !== host) {
+          if (nativePopover && notice.matches(':popover-open')) notice.hidePopover();
+          host.append(notice);
+        }
+        notice.dataset.kind = error ? 'error' : 'success';
+        notice.hidden = false;
+        if (nativePopover && !notice.matches(':popover-open')) notice.showPopover();
+        $('#noticeStatus').textContent = error ? '' : message;
+        $('#noticeError').textContent = error ? message : '';
+        noticeTimeout = setTimeout(() => {
+          if (nativePopover && notice.matches(':popover-open')) notice.hidePopover();
+          notice.hidden = true;
+        },error ? 9000 : 2800);
+      }
       function storageNotice(message) {
         $('#saveStatus').textContent = message;
-        setTimeout(() => window.alert(message), 0);
+        notify(message, true);
       }
       function persist() {
         if (!writing) throw new Error('Запись вне блокировки');
@@ -1455,6 +1500,10 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       const homeRows = new Map([...document.querySelectorAll('[data-order-row]')].map(node => [node.dataset.orderRow,node]));
       const accentOverrides = ['--accent','--accent-hover','--accent-soft','--accent-ink','--on-accent','--on-accent-hover'];
       const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      function stopProgressMotion() {
+        document.querySelectorAll('.daily-progress-fill').forEach(fill => fill.getAnimations().forEach(animation => animation.cancel()));
+      }
+      reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) stopProgressMotion(); });
       function personalOptions() {
         const saved = state.personal || {};
         const order = Array.isArray(saved.order) ? saved.order.filter(key => homeKeys.includes(key)) : [];
@@ -1530,6 +1579,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         const root = document.documentElement;
         root.dataset.density = options.density;
         root.dataset.motion = options.motion ? 'on' : 'off';
+        if (!options.motion) stopProgressMotion();
         if (options.shape) root.dataset.cardShape = options.shape;
         else delete root.dataset.cardShape;
         document.querySelectorAll('[data-personal]').forEach(control => {
@@ -1751,13 +1801,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         if (className) el.className = className;
         return el;
       }
-      function renderAnalytics() {
-        const data = analyticsData(Date.now(), analyticsPeriod);
-        $('#aMinutes').textContent = data.minutes + ' мин';
-        $('#aTasks').textContent = data.completed;
-        $('#aSessions').textContent = data.count;
-        $('#aStreak').textContent = data.streak;
-        const plot = $('#activityChart'), detail = $('#chartDetail');
+      function drawActivityChart(data,plot,detail) {
         plot.replaceChildren(); detail.textContent = '';
         if (data.hasHistory) {
           plot.className = 'chart-frame';
@@ -1765,6 +1809,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           const axis = analyticsElement('div',null,'chart-axis');
           axis.append(analyticsElement('span',peak+' мин'),analyticsElement('span','0'));
           const bars = analyticsElement('div',null,'chart-bars');
+          bars.dataset.updated = '';
           const label = day => chartDate.format(day*dayMillis);
           for (const bin of data.bins) {
             const range = label(bin.first) + (bin.last === bin.first ? '' : ' – ' + label(bin.last));
@@ -1785,6 +1830,19 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         } else {
           plot.className = 'analysis-note';
           plot.textContent = 'Заверши первую фокус-сессию, чтобы увидеть свою продуктивность';
+        }
+      }
+      function renderAnalytics() {
+        const data = analyticsData(Date.now(), analyticsPeriod);
+        $('#aMinutes').textContent = data.minutes + ' мин';
+        $('#aTasks').textContent = data.completed;
+        $('#aSessions').textContent = data.count;
+        $('#aStreak').textContent = data.streak;
+        const plot = $('#activityChart'), detail = $('#chartDetail');
+        const plotKey = JSON.stringify([analyticsPeriod,data.hasHistory,data.bins]);
+        if (plot.dataset.key !== plotKey) {
+          plot.dataset.key = plotKey;
+          drawActivityChart(data,plot,detail);
         }
         const subjects = $('#subjectStats');
         subjects.replaceChildren();
@@ -1811,7 +1869,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         document.querySelectorAll('[data-span]').forEach(item => item.setAttribute('aria-pressed',String(item===button)));
         renderAnalytics();
       }));
-      function renderTasks() {
+      function renderTasks(finishedId = null) {
         renderAnalytics();
         renderSmartFocus();
         renderDailyPlan();
@@ -1839,7 +1897,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         $('#taskOverview').hidden = !state.tasks.length;
         $('#taskProgressText').textContent = `${completedCount} выполнено · ${activeCount} в работе`;
         $('#taskProgressPercent').textContent = `${progress}%`;
-        $('#taskProgressFill').style.width = `${progress}%`;
+        $('#taskProgressFill').style.setProperty('--fill',progress/100);
         const progressBar = $('.task-progress-track');
         progressBar.setAttribute('aria-valuenow', String(progress));
         $('#todaySummary').textContent = state.tasks.length
@@ -1851,7 +1909,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           onWrite($('#resetTaskFilters'), 'click', resetTaskFilters);
           return;
         }
-        list.innerHTML = visible.map(task => `<li class="task-item ${task.done ? 'done' : ''}" data-id="${escapeHtml(task.id)}">
+        list.innerHTML = visible.map(task => `<li class="task-item ${task.done ? 'done' : ''} ${task.id === finishedId ? 'task-finished' : ''}" data-id="${escapeHtml(task.id)}">
           <input class="check" type="checkbox" aria-label="Отметить выполненной" ${task.done ? 'checked' : ''}>
           <div class="task-copy"><div class="task-name">${escapeHtml(task.name)}</div><div class="task-meta"><span class="tag">${escapeHtml(task.subject)}</span><span class="task-status ${task.done ? 'done' : 'open'}">${task.done ? 'Выполнено' : 'В работе'}</span>${task.urgent && !task.done ? '<span class="urgent">Срочно</span>' : ''}${getPriorityBadge(task.priority)}${getDueBadge(task, today, weekEndKey)}</div></div>
           <div class="task-actions"><button class="focus-task-btn" type="button">Взять в фокус</button><button class="delete-btn" type="button" aria-label="Удалить задачу">×</button></div>
@@ -1863,7 +1921,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           editButton.addEventListener('click', () => openTaskEditor(task));
           onWrite(row.querySelector('.check'), 'change', (_, {checked}) => { const current = state.tasks.find(item => item.id === task.id);
             if (!current || current.done === checked) return;
-            current.done = checked; current.completedAt = current.done ? Date.now() : null; smartFocusTaskId = null; if (current.done && state.focusId === task.id) state.focusId = null; persist(); renderTasks(); renderFocus(); });
+            current.done = checked; current.completedAt = current.done ? Date.now() : null; smartFocusTaskId = null; if (current.done && state.focusId === task.id) state.focusId = null; persist(); renderTasks(checked ? task.id : null); renderFocus(); notify(checked ? 'Задача выполнена' : 'Задача снова в работе'); });
           onWrite(row.querySelector('.focus-task-btn'), 'click', () => { if (!state.tasks.some(item => item.id === task.id && !item.done)) return; state.focusId = task.id; persist(); renderFocus(); reveal($('#timerHeading')); });
           onWrite(row.querySelector('.delete-btn'), 'click', () => {
             const current = state.tasks.find(item => item.id === task.id);
@@ -1872,7 +1930,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
               storageNotice('Задача изменилась в другой вкладке. Проверь её перед удалением.');
               return;
             }
-            if (current.done) state.archivedCompletions.push(current.completedAt || null); state.tasks = state.tasks.filter(item => item.id !== task.id); if (state.dailyPlan) state.dailyPlan.items = state.dailyPlan.items.filter(item => item.taskId !== task.id); smartFocusTaskId = null; if (state.focusId === task.id) state.focusId = null; persist(); renderTasks(); renderFocus(); });
+            if (current.done) state.archivedCompletions.push(current.completedAt || null); state.tasks = state.tasks.filter(item => item.id !== task.id); if (state.dailyPlan) state.dailyPlan.items = state.dailyPlan.items.filter(item => item.taskId !== task.id); smartFocusTaskId = null; if (state.focusId === task.id) state.focusId = null; persist(); renderTasks(); renderFocus(); notify('Задача удалена'); });
         });
       }
       function renderHistory() {
@@ -2001,6 +2059,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         }
         if (document.activeElement !== $('#dailyCustomTime')) syncDailyTimeControls();
         const content = $('#dailyPlanContent');
+        const previousProgress = content.querySelector('[aria-valuenow]')?.getAttribute('aria-valuenow');
         const plan = state.dailyPlan;
         const tasksById = new Map(state.tasks.map(task => [task.id, task]));
         const items = plan.items.map(item => ({ item, task:tasksById.get(item.taskId) })).filter(entry => entry.task);
@@ -2053,9 +2112,15 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           <div class="daily-plan-stat"><span>Осталось по плану</span><strong>≈ ${plannedMinutes} мин</strong></div>
           <div class="daily-plan-stat"><span>Доступно сегодня</span><strong>${plan.availableMinutes} мин</strong></div>
         </div>
-        <div class="daily-progress"><div class="daily-progress-copy"><span>Выполнено в плане: ${completedCount} из ${items.length}</span><strong>${progress}%</strong></div><div class="daily-progress-track" role="progressbar" aria-label="Выполнение дневного плана" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><span class="daily-progress-fill" style="width:${progress}%"></span></div></div>
+        <div class="daily-progress"><div class="daily-progress-copy"><span>Выполнено в плане: ${completedCount} из ${items.length}</span><strong>${progress}%</strong></div><div class="daily-progress-track" role="progressbar" aria-label="Выполнение дневного плана" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><span class="daily-progress-fill" style="--fill:${progress/100}"></span></div></div>
         ${budgetNotice}${statusMessage}${list}${nextHint}${outsideMessage}
         <div class="daily-plan-footer"><p class="daily-plan-note">Время указано ориентировочно, без перерывов.</p><button class="btn btn-primary daily-plan-start" id="startDailyPlan" type="button" ${pending.length && time.left > 0 ? '' : 'hidden'}>${completedCount ? 'Начать следующую задачу' : 'Начать выполнение плана'}</button></div>`;
+        const fill = content.querySelector('.daily-progress-fill');
+        if (previousProgress != null && Number(previousProgress) !== progress &&
+            !reducedMotion.matches && state.personal?.motion !== false && fill.getClientRects().length) {
+          fill.animate([{transform:'scaleX('+Number(previousProgress)/100+')'}, {transform:'scaleX('+progress/100+')'}],
+            {duration:180, easing:'ease-out'});
+        }
         onWrite($('#startDailyPlan'), 'click', startDailyPlan, true);
         renderAssistant();
       }
@@ -2355,7 +2420,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         fields.forEach(field => { task[field] = draft[field]; });
         smartFocusTaskId = null; persist();
         if (editingTaskId === id && JSON.stringify(taskEditValues()) === JSON.stringify(draft)) $('#taskEditDialog').close();
-        renderTasks(); renderFocus();
+        renderTasks(); renderFocus(); notify('Изменения сохранены');
       }, false, () => ({id:editingTaskId, base:editingBase, draft:taskEditValues()}));
       $('#cancelTaskEdit').addEventListener('click', () => $('#taskEditDialog').close());
       $('#closeTaskEdit').addEventListener('click', () => $('#taskEditDialog').close());
@@ -2379,7 +2444,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           taskInput.value = ''; resizeTaskInput(); $('#taskDueDate').value = ''; $('#taskPriority').value = 'normal';
           $('#taskEstimate').value = ''; $('#urgentInput').checked = false; $('#taskCreateDialog').close();
         }
-        renderTasks();
+        renderTasks(); notify('Задача добавлена');
       }, false, newTaskDraft);
       onWrite($('#dailyTimePreset'), 'change', (_, {value}) => {
         if (value === 'custom') {
@@ -2397,7 +2462,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         state.dailyAvailableMinutes = value;
         syncDailyTimeControls(); createDailyPlan(); renderDailyPlan();
       });
-      onWrite($('#rebuildDailyPlan'), 'click', () => { createDailyPlan(); renderDailyPlan(); });
+      onWrite($('#rebuildDailyPlan'), 'click', () => { createDailyPlan(); renderDailyPlan(); notify('Дневной план обновлён'); });
       function syncTaskFilters() {
         document.querySelectorAll('[data-task-period]').forEach(button => {
           const active = button.dataset.taskPeriod === state.taskFilters.period;
@@ -2506,7 +2571,8 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       function paintTimer() {
         const shownSeconds = Math.ceil(remaining);
         const mins = Math.floor(shownSeconds / 60), secs = shownSeconds % 60;
-        display.textContent = `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+        const time = `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+        if (display.textContent !== time) display.textContent = time;
         ring.style.setProperty('--timer-length', display.textContent.length);
         updateMiniTimer();
         const progress = Math.max(0, Math.min(100, remaining / durationSeconds(mode) * 100));

@@ -128,11 +128,20 @@ async def merge_fields(a, b):
     assert (task["name"], task["estimatedMinutes"]) == ("A", 40), task
 
 
+async def expect_storage_error(page, text):
+    notice = page.locator("#noticeError")
+    if await notice.count():
+        await expect(notice).to_be_visible()
+        await expect(notice).to_contain_text(text)
+    else:
+        await page.wait_for_function("text => window.auditDialogs.some(s => s.includes(text))", arg=text)
+
+
 async def same_field(a, b):
     await edit(a, "Задача 1", "#editTaskName", "Победитель")
     await edit(b, "Задача 1", "#editTaskName", "Черновик")
     await concurrent(a, lambda: submit(a), lambda: submit(b))
-    await b.wait_for_function("() => window.auditDialogs.some(s => s.includes('те же поля'))")
+    await expect_storage_error(b, "те же поля")
     await expect(b.locator("#editTaskName")).to_have_value("Черновик")
     await expect(b.locator("#taskEditDialog")).to_be_visible()
     assert (await stored(a))["tasks"][0]["name"] == "Победитель"
@@ -144,7 +153,7 @@ async def deleted_task(a, b):
     await row(a, "Задача 1").locator(".delete-btn").click()
     await expect(row(a, "Задача 1")).to_have_count(0)
     await submit(b)
-    await b.wait_for_function("() => window.auditDialogs.some(s => s.includes('удалена'))")
+    await expect_storage_error(b, "удалена")
     await expect(b.locator("#editTaskName")).to_have_value("Черновик удалённой")
     await b.reload()
     await open_screen(b, "tasks")
@@ -219,7 +228,7 @@ async def rest_restore(a, b):
 async def no_locks(a, b):
     before = await stored(a)
     await add(a, "Не потерять")
-    await a.wait_for_function("() => window.auditDialogs.some(s => s.includes('Сохранение недоступно'))")
+    await expect_storage_error(a, "Сохранение недоступно")
     await expect(a.locator("#taskInput")).to_have_value("Не потерять")
     await b.reload()
     assert (await stored(b)) == before
@@ -238,9 +247,9 @@ async def run_case(browser, target, case):
     await context.add_init_script(f"""
       if (location.origin === {json.dumps(target.split('/', 3)[0] + '//' + target.split('/')[2])} &&
           !localStorage.getItem({json.dumps(KEY)})) localStorage.setItem({json.dumps(KEY)}, {json.dumps(seed)});
+      if ({str(case is no_locks).lower()}) Object.defineProperty(navigator, 'locks', {{value: undefined}});
       window.auditDialogs = [];
       window.alert = text => window.auditDialogs.push(text);
-      if ({str(case is no_locks).lower()}) Object.defineProperty(navigator, 'locks', {{value: undefined}});
       const auditNow = Date.now.bind(Date);
       Date.now = () => auditNow() - 90_000;
     """)
