@@ -22,6 +22,7 @@
   --radius-md:15px;
   --radius-sm:11px;
   --lux-field:#171410;
+  --lux-copy-shade:color-mix(in srgb,var(--surface) 72%,transparent);
   --lux-dial:#080807;
   --lux-ambient:radial-gradient(ellipse at 86% 80%,#47301352,transparent 46%),
     radial-gradient(ellipse at 4% 1%,#3c32213f,transparent 45%),linear-gradient(154deg,#0d0c0b,#050505 65%);
@@ -58,6 +59,7 @@
   --danger-soft:#f5dccf;
   --success:#6b4611;
   --lux-field:#fffbf3;
+  --lux-copy-shade:color-mix(in srgb,var(--surface) 47%,transparent);
   --lux-ambient:radial-gradient(ellipse at 4% 2%,#fffef7,transparent 51%),
     radial-gradient(ellipse at 102% 78%,#e0c49399,transparent 52%),linear-gradient(153deg,#faf5e8,#ede2ca);
   --lux-lacquer:radial-gradient(ellipse at 20% 0%,#fffff9,transparent 51%),
@@ -122,6 +124,22 @@
 }
 :root[data-design="black"] .lux-art { display:block; position:absolute; pointer-events:none; z-index:-1; overflow:hidden; }
 :root[data-theme="light"][data-design="black"] .lux-art { opacity:.64; }
+
+/* A feathered backing follows the copy when it wraps, leaving the ribbon edges exposed. */
+:root[data-design="black"] :is(.deadline .time-unit,.deadline-past,.deadline-empty-copy,.assistant-feature > h2,.assistant-feature > p) {
+  position:relative; isolation:isolate;
+}
+:root[data-design="black"] :is(.deadline .time-unit,.deadline-past,.deadline-empty-copy,.assistant-feature > h2,.assistant-feature > p)::before {
+  content:""; position:absolute; inset:-.26em -.48em; z-index:-1; pointer-events:none;
+  background:linear-gradient(180deg,transparent,var(--lux-copy-shade) 22% 78%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 .7em,#000 calc(100% - .7em),transparent);
+}
+:root[data-design="black"] .deadline .time-unit::before {
+  background:radial-gradient(ellipse farthest-side,var(--lux-copy-shade) 35%,transparent);
+}
+:root[data-design="black"] .assistant-feature > p::before {
+  background:radial-gradient(ellipse farthest-side at 83% 32%,var(--lux-copy-shade) 25%,transparent);
+}
 
 /* Home */
 :root[data-design="black"] .page-intro { margin-bottom:var(--compact-gap); }
