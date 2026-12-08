@@ -50,6 +50,17 @@ async def scenario(browser, url, width):
             assert "linear-gradient" in await page.locator(".chart-bars i").last.evaluate("el=>getComputedStyle(el).backgroundImage")
         await page.reload()
         await root_attr(page,"design","lime")
+        await page.evaluate("""key=>{
+            const saved=JSON.parse(localStorage.getItem(key));
+            saved.sessionHistory=[];
+            localStorage.setItem(key,JSON.stringify(saved));
+        }""",KEY)
+        await page.reload()
+        await open_screen(page,"progress")
+        await expect(page.locator("#activityChart.analysis-note")).to_be_visible()
+        await expect(page.locator(".chart-bars")).to_have_count(0)
+        await expect(page.locator("#subjectStats")).to_be_hidden()
+        assert (await page.locator("#activityChart").bounding_box())["height"] < 100
         await page.locator("#openSettings").click()
         await page.locator(".custom-group").first.locator("summary").click()
         await page.locator("#personalAccent").select_option("pink")
