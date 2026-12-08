@@ -1133,6 +1133,7 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
 </style>
   <link rel="stylesheet" href="./themes/liquid-glass.css">
   <link rel="stylesheet" href="./themes/black-luxury.css">
+  <link rel="stylesheet" href="./themes/neon-pro.css">
 </head>
 <body>
   <!-- Static, shared ribbon shapes. All four silhouettes use cubic Bézier curves. -->
@@ -1503,6 +1504,7 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
     <section class="deadline" data-home-block="deadline" aria-labelledby="deadlineHeading">
       <svg class="lime-ribbon lime-deadline" viewBox="0 0 160 220" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#lime-deadline-art"/></svg>
       <svg class="lux-art lux-deadline-art" aria-hidden="true" focusable="false"><use href="#lux-deadline" width="100%" height="100%"/></svg>
+      <div class="pro-art-layer pro-deadline-art" aria-hidden="true"><img class="pro-art pro-crystal" src="./themes/neon-pro/crystal.svg" alt="" aria-hidden="true" loading="lazy" decoding="async"></div>
       <svg class="glass-art glass-deadline-art" aria-hidden="true" focusable="false"><use href="#glass-deadline-art" width="100%" height="100%"/></svg>
       <div>
         <div class="deadline-head"><span class="live-dot" aria-hidden="true"></span><span class="eyebrow" id="deadlineHeading">Твой главный дедлайн</span></div>
@@ -1524,7 +1526,7 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
     </section>
 
     <section class="smart-focus-card" data-home-block="recommend" aria-labelledby="smartFocusHeading">
-      <h2 class="smart-focus-heading" id="smartFocusHeading"><span class="live-dot" aria-hidden="true"></span><svg class="lux-label lux-recommend-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 15 9l6.5 3-6.5 3-3 6.5L9 15l-6.5-3L9 9Z"/></svg><span class="standard-label">На чём сфокусироваться сейчас?</span><span class="lux-label">Рекомендация дня</span></h2>
+      <h2 class="smart-focus-heading" id="smartFocusHeading"><span class="live-dot" aria-hidden="true"></span><svg class="lux-label lux-recommend-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 15 9l6.5 3-6.5 3-3 6.5L9 15l-6.5-3L9 9Z"/></svg><svg class="pro-label pro-brain-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5c-1-3-6-3-7 1-3 0-5 4-2 6-2 3 0 7 3 7 1 4 6 3 6 0m0-14c1-3 6-3 7 1 3 0 5 4 2 6 2 3 0 7-3 7-1 4-6 3-6 0V5ZM5 6c1 0 2 1 2 3m-4 3c2 0 4 0 5 2m-2 5c0-2 1-3 3-4m10-9c-1 0-2 1-2 3m4 3c-2 0-4 0-5 2m2 5c0-2-1-3-3-4"/></svg><span class="standard-label">На чём сфокусироваться сейчас?</span><span class="lux-label">Рекомендация дня</span></h2>
       <div class="smart-focus-content" id="smartFocusContent" aria-live="polite"></div>
     </section>
 
@@ -1567,6 +1569,7 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
         <svg class="lux-art lux-trail" aria-hidden="true" focusable="false"><use href="#lux-task-trail" width="100%" height="100%"/></svg>
         <div class="lux-period-slot"></div>
         <ul class="task-list" id="taskList"></ul>
+        <div class="pro-projector" aria-hidden="true"><img class="pro-art pro-base" src="./themes/neon-pro/platform.svg" alt="" aria-hidden="true" loading="lazy" decoding="async"><img class="pro-art pro-cubes" src="./themes/neon-pro/cubes.svg" alt="" aria-hidden="true" loading="lazy" decoding="async"></div>
         <dialog class="task-dialog" id="taskEditDialog">
           <form class="dialog-form" id="taskEditForm">
             <div class="dialog-head"><h3>Изменить задачу</h3><button class="delete-btn" id="closeTaskEdit" type="button" aria-label="Закрыть">×</button></div>
@@ -1604,7 +1607,10 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
             <div class="lime-wave-clip" aria-hidden="true"><svg class="lime-ribbon lime-focus-wave" viewBox="0 0 220 78" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#lime-focus-art"/></svg></div>
             <div class="glass-orbit" aria-hidden="true"><svg class="glass-art glass-wave" aria-hidden="true" focusable="false"><use href="#glass-sphere-art" width="100%" height="100%"/></svg></div>
             <div class="lux-dial-art" aria-hidden="true"><svg class="lux-art lux-wave" aria-hidden="true" focusable="false"><use href="#lux-dial-wave" width="100%" height="100%"/></svg></div>
-            <div class="clock-inner"><svg class="lime-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5c1 8-4 13-9 13-3 0-5-2-5-5 0-5 6-7 14-8Z"/><path d="M4 20c4-5 7-7 11-10"/></svg><span class="timer-time" id="timerDisplay">25:00</span><span class="timer-caption" id="timerCaption">Время учиться</span></div>
+            <div class="pro-reactor" aria-hidden="true"><img class="pro-art " src="./themes/neon-pro/reactor.svg" alt="" aria-hidden="true" loading="lazy" decoding="async"><img class="pro-art pro-energy" src="./themes/neon-pro/reactor-energy.svg" alt="" aria-hidden="true" loading="lazy" decoding="async"></div>
+            <img class="pro-art pro-reactor-base" src="./themes/neon-pro/platform.svg" alt="" aria-hidden="true" loading="lazy" decoding="async">
+            <div class="pro-progress" id="reactorProgress" aria-hidden="true"></div>
+            <div class="clock-inner"><img class="pro-art pro-crystal" src="./themes/neon-pro/crystal.svg" alt="" aria-hidden="true" loading="lazy" decoding="async"><svg class="lime-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5c1 8-4 13-9 13-3 0-5-2-5-5 0-5 6-7 14-8Z"/><path d="M4 20c4-5 7-7 11-10"/></svg><span class="timer-time" id="timerDisplay">25:00</span><span class="timer-caption" id="timerCaption">Время учиться</span></div>
           </div>
           <div class="timer-actions">
             <button class="btn btn-primary" type="button" id="startPause">Старт</button>
@@ -1656,7 +1662,7 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
         <svg class="assistant-chevron" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="m4 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
       </summary>
       <div class="assistant-content">
-        <div class="assistant-feature"><svg class="lux-art lux-assistant-art" aria-hidden="true" focusable="false"><use href="#lux-assistant" width="100%" height="100%"/></svg><svg class="glass-art glass-assistant-art" aria-hidden="true" focusable="false"><use href="#glass-assistant-art" width="100%" height="100%"/></svg><svg class="glass-art glass-assistant-fold" aria-hidden="true" focusable="false"><use href="#glass-deadline-art" width="100%" height="100%"/></svg><h2 class="glass-assistant-heading">Твой умный помощник</h2><svg class="lime-ribbon lime-assistant" viewBox="0 0 220 106" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#lime-assistant-art"/></svg><p id="assistantTip"></p><button class="btn btn-primary" type="button" id="assistantAction"></button></div>
+        <div class="assistant-feature"><div class="pro-assistant-projector" aria-hidden="true"><img class="pro-art pro-base" src="./themes/neon-pro/platform.svg" alt="" aria-hidden="true" loading="lazy" decoding="async"><img class="pro-art pro-brain" src="./themes/neon-pro/brain.svg" alt="" aria-hidden="true" loading="lazy" decoding="async"></div><svg class="lux-art lux-assistant-art" aria-hidden="true" focusable="false"><use href="#lux-assistant" width="100%" height="100%"/></svg><svg class="glass-art glass-assistant-art" aria-hidden="true" focusable="false"><use href="#glass-assistant-art" width="100%" height="100%"/></svg><svg class="glass-art glass-assistant-fold" aria-hidden="true" focusable="false"><use href="#glass-deadline-art" width="100%" height="100%"/></svg><h2 class="glass-assistant-heading">Твой умный помощник</h2><svg class="lime-ribbon lime-assistant" viewBox="0 0 220 106" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#lime-assistant-art"/></svg><p id="assistantTip"></p><button class="btn btn-primary" type="button" id="assistantAction"></button></div>
         <h3 class="glass-quick-heading">Быстрые вопросы</h3>
         <div class="assistant-quick" role="group" aria-label="Быстрые вопросы">
           <button type="button" class="btn" data-question="plan" aria-pressed="false"><svg class="glass-label" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Zm3-3v6m8-6v6M3 11h18m-12 5 2 2 4-4"/></svg>Что делать сегодня?</button>
@@ -1682,7 +1688,7 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
       </div>
     </details>
         <details class="adaptive card" id="adaptivePlan">
-          <summary><svg class="lux-label lux-adaptive-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5"/></svg>Адаптивный план</summary>
+          <summary><svg class="lux-label lux-adaptive-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5"/></svg><svg class="pro-label pro-adaptive-mark" viewBox="0 0 32 32" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="m3 20 13-6 13 6-13 7z" fill="#6d29b4" fill-opacity=".72"/><path d="M3 20v3l13 7 13-7v-3l-13 7z" fill="#9628d4" fill-opacity=".8"/><path d="m3 13 13-6 13 6-13 7z" fill="#853af3" fill-opacity=".77"/><path d="M3 13v3l13 7 13-7v-3l-13 7z" fill="#a92ce8" fill-opacity=".8"/><path d="M3 7l13-6 13 6-13 7z" fill="#bb5eff" fill-opacity=".68"/><path d="M3 7v3l13 7 13-7V7l-13 7z" fill="#3c70ca" fill-opacity=".58"/></svg>Адаптивный план</summary>
           <div class="adaptive-values">
             <span>На сегодня<strong id="adaptiveMinutes"></strong></span>
             <span>Фокус-сессия<strong id="adaptiveSession"></strong></span>
@@ -1780,6 +1786,17 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
               <label for="design-black">
                 <span class="design-preview" data-design="black" aria-hidden="true"><i></i><b></b><em></em><small></small></span>
                 <span class="design-name">Black Luxury <span class="collection-mark">PREMIUM</span></span>
+                <span class="design-description">Сейчас бесплатно</span>
+              </label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>SUPER PREMIUM</legend>
+            <div class="appearance-choice pro-collection-choice">
+              <input type="radio" name="design" id="design-neon-pro" value="neon-pro">
+              <label for="design-neon-pro">
+                <span class="design-preview" data-design="neon-pro" aria-hidden="true"><i></i><b></b><em></em><small></small></span>
+                <span class="design-name">Neon Future PRO <span class="collection-mark">SUPER PREMIUM</span></span>
                 <span class="design-description">Сейчас бесплатно</span>
               </label>
             </div>
@@ -1929,8 +1946,9 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
       } catch (error) { console.warn('Не удалось прочитать сохранённые данные.', error); }
       const systemTheme = matchMedia('(prefers-color-scheme: dark)');
       const themeModes = ['light','dark','system'];
-      const designs = ['premium','minimal','ocean','lavender','sunset','cyber','lime','glass','black'];
-      const compactCollectionDesigns = ['glass','black'];
+      const designs = ['premium','minimal','ocean','lavender','sunset','cyber','lime','glass','black','neon-pro'];
+      const compactCollectionDesigns = ['glass','black','neon-pro'];
+      const compactTaskDesigns = ['black','neon-pro'];
       const savedTaskFilters = state.taskFilters && typeof state.taskFilters === 'object' ? state.taskFilters : {};
       state.taskFilters = {
         period:['all','today','week'].includes(savedTaskFilters.period) ? savedTaskFilters.period : 'all',
@@ -2178,10 +2196,13 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
         const design = designs.includes(state.design) ? state.design : 'premium';
         const root = document.documentElement;
         root.dataset.theme = mode === 'system' ? (systemTheme.matches ? 'dark' : 'light') : mode;
+        if (design === 'neon-pro' && root.dataset.design !== design) {
+          document.querySelectorAll('img.pro-art').forEach(image => { image.loading = 'eager'; });
+        }
         root.dataset.design = design;
         placeTaskButton();
         const periodFilters = $('#taskPeriodFilters');
-        const periodSlot = design === 'black' ? $('.lux-period-slot') : $('#taskFilters');
+        const periodSlot = compactTaskDesigns.includes(design) ? $('.lux-period-slot') : $('#taskFilters');
         if (periodFilters.parentElement !== periodSlot) periodSlot.prepend(periodFilters);
         $('#theme-'+mode).checked = true;
         $('#design-'+design).checked = true;
@@ -2201,7 +2222,7 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
           else state.theme = selection.value;
           persist();
           renderAppearance();
-          if ((previousDesign === 'black') !== (state.design === 'black')) renderTasks();
+          if (compactTaskDesigns.includes(previousDesign) !== compactTaskDesigns.includes(state.design)) renderTasks();
         });
       });
       document.querySelectorAll('[data-personal]').forEach(control => {
@@ -2235,7 +2256,7 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
         persist(); renderPersonal();
       });
       onWrite($('#resetAppearance'), 'click', () => {
-        const compactTasks = state.design === 'black';
+        const compactTasks = compactTaskDesigns.includes(state.design);
         state.design = 'premium';
         persist();
         renderAppearance();
@@ -2510,7 +2531,7 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
         }
         list.innerHTML = visible.map(task => `<li class="task-item ${task.done ? 'done' : ''} ${task.id === finishedId ? 'task-finished' : ''}" data-id="${escapeHtml(task.id)}">
           <input class="check" type="checkbox" aria-label="Отметить выполненной" ${task.done ? 'checked' : ''}>
-          <div class="task-copy"><div class="task-name">${escapeHtml(task.name)}</div><div class="task-meta"><span class="tag">${escapeHtml(task.subject)}</span><span class="task-status ${task.done ? 'done' : 'open'}">${task.done ? 'Выполнено' : 'В работе'}</span>${task.urgent && !task.done ? '<span class="urgent">Срочно</span>' : ''}${getPriorityBadge(task.priority, state.design === 'black')}${getDueBadge(task, today, weekEndKey)}${task.estimatedMinutes ? `<span class="lime-only">${escapeHtml(task.estimatedMinutes)} мин</span>` : ''}</div></div>
+          <div class="task-copy"><div class="task-name">${escapeHtml(task.name)}</div><div class="task-meta"><span class="tag">${escapeHtml(task.subject)}</span><span class="task-status ${task.done ? 'done' : 'open'}">${task.done ? 'Выполнено' : 'В работе'}</span>${task.urgent && !task.done ? '<span class="urgent">Срочно</span>' : ''}${getPriorityBadge(task.priority, compactTaskDesigns.includes(state.design))}${getDueBadge(task, today, weekEndKey)}${task.estimatedMinutes ? `<span class="lime-only">${escapeHtml(task.estimatedMinutes)} мин</span>` : ''}</div></div>
           <div class="task-actions"><button class="focus-task-btn" type="button">Взять в фокус</button><button class="delete-btn" type="button" aria-label="Удалить задачу">×</button></div>
         </li>`).join('');
         list.querySelectorAll('.task-item').forEach(row => {
@@ -2518,7 +2539,7 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
           const editButton = document.createElement('button'); editButton.type = 'button'; editButton.className = 'edit-task-btn'; editButton.textContent = 'Изменить'; editButton.setAttribute('aria-label', 'Изменить задачу');
           const actions = row.querySelector('.task-actions');
           actions.prepend(editButton);
-          if (state.design === 'black') {
+          if (compactTaskDesigns.includes(state.design)) {
             const disclosure = document.createElement('details');
             disclosure.className = 'lux-task-actions';
             const summary = document.createElement('summary');
@@ -3119,6 +3140,7 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
       let remaining = Number.isFinite(state.timerRemaining) ? Math.max(0, Math.min(durationSeconds(mode), state.timerRemaining)) : durationSeconds(mode);
       let interval = null, endsAt = null, audioContext = null;
       const display = $('#timerDisplay'), ring = $('#clockRing'), startPause = $('#startPause');
+      const reactorProgress = $('#reactorProgress');
       function syncTimerMode() {
         document.querySelectorAll('.mode-btn').forEach(button => {
           const selected = button.dataset.mode === mode;
@@ -3189,7 +3211,9 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
         ring.style.setProperty('--timer-length', display.textContent.length);
         updateMiniTimer();
         const progress = Math.max(0, Math.min(100, remaining / durationSeconds(mode) * 100));
-        ring.style.setProperty('--progress', `${progress}%`);
+        const progressValue = `${progress}%`;
+        ring.style.setProperty('--progress', progressValue);
+        reactorProgress.style.setProperty('--progress', progressValue);
         ring.setAttribute('aria-label', `${mins} минут ${secs} секунд`);
         document.title = `${display.textContent} · ${mode === 'study' ? 'Фокус' : 'Отдых'}`;
       }

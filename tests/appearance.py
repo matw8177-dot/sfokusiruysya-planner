@@ -5,7 +5,7 @@ import sys
 from playwright.async_api import async_playwright, expect
 from acceptance import KEY, URL
 
-DESIGNS = ("premium", "minimal", "ocean", "lavender", "sunset", "lime", "glass", "black", "cyber")
+DESIGNS = ("premium", "minimal", "ocean", "lavender", "sunset", "lime", "glass", "black", "neon-pro", "cyber")
 
 
 async def choose(page, kind, value):

@@ -1,10 +1,17 @@
-const CACHE_NAME = 'sfokusiruysya-pwa-v37';
+const CACHE_NAME = 'sfokusiruysya-pwa-v38';
 const APP_FILES = [
   './',
   './index.html',
   './manifest.webmanifest',
   './themes/liquid-glass.css',
   './themes/black-luxury.css',
+  './themes/neon-pro.css',
+  './themes/neon-pro/brain.svg',
+  './themes/neon-pro/crystal.svg',
+  './themes/neon-pro/cubes.svg',
+  './themes/neon-pro/platform.svg',
+  './themes/neon-pro/reactor-energy.svg',
+  './themes/neon-pro/reactor.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png'

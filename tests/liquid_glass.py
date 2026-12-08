@@ -9,6 +9,7 @@ from appearance import choose, root_attr
 ART_COUNTS = {
     "glass": (".glass-art", {"home": 1, "tasks": 0, "focus": 1, "progress": 4, "assistant": 2}),
     "black": (".lux-art", {"home": 1, "tasks": 1, "focus": 1, "progress": 4, "assistant": 1}),
+    "neon-pro": ("img.pro-art", {"home": 1, "tasks": 2, "focus": 4, "progress": 0, "assistant": 2}),
 }
 
 
@@ -22,10 +23,19 @@ async def check_layout(page, width, design):
         assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth"), route
         art = active.locator(f"{art_selector}:visible")
         await expect(art).to_have_count(count)
-        assert await art.evaluate_all("""items => items.every(svg =>
-            getComputedStyle(svg).pointerEvents === 'none' &&
-            getComputedStyle(svg.parentElement).overflow === 'hidden' &&
-            svg.querySelector('use').getBBox().width > 0)"""), route
+        if design == "neon-pro":
+            await art.evaluate_all("images => Promise.all(images.map(image => image.decode()))")
+            assert await art.evaluate_all("""images => images.every(image =>
+                image.naturalWidth > 0 && getComputedStyle(image).pointerEvents === 'none')"""), route
+            if route == "tasks":
+                assert await active.evaluate("""screen =>
+                    screen.querySelector('.pro-projector').getBoundingClientRect().top >=
+                    screen.querySelector('#taskList').getBoundingClientRect().bottom""")
+        else:
+            assert await art.evaluate_all("""items => items.every(svg =>
+                getComputedStyle(svg).pointerEvents === 'none' &&
+                getComputedStyle(svg.parentElement).overflow === 'hidden' &&
+                svg.querySelector('use').getBBox().width > 0)"""), route
         nav_top = await page.locator(".app-nav").evaluate("el => el.getBoundingClientRect().top")
         if width <= 760:
             dock_bottom = await page.locator(".nav-dock").evaluate("el => el.getBoundingClientRect().bottom")
@@ -87,7 +97,7 @@ async def scenario(browser, url, width, engine, design):
         await page.locator("#taskForm .add-btn").click()
         await expect(page.locator("#taskList")).to_contain_text("Задача для проверки")
         created = page.locator(".task-item").filter(has_text="Задача для проверки")
-        if design == "black":
+        if design in ("black", "neon-pro"):
             await page.locator(".task-filter-toggle summary").click()
             await page.locator("#taskStatusFilter").select_option("done")
             await expect(created).to_have_count(0)
@@ -99,7 +109,7 @@ async def scenario(browser, url, width, engine, design):
         await page.locator("#editTaskEstimate").fill("35")
         await page.locator("#taskEditForm button[type=submit]").click()
         await expect(created).to_contain_text("35 мин")
-        if design == "black":
+        if design in ("black", "neon-pro"):
             await created.locator(".lux-task-actions summary").click()
         await created.locator(".focus-task-btn").click()
 
@@ -108,9 +118,22 @@ async def scenario(browser, url, width, engine, design):
         await page.locator('.mode-btn[data-mode="break"]').click()
         await expect(page.locator("#timerDisplay")).to_have_text("05:00")
         await page.locator('.mode-btn[data-mode="study"]').click()
+        if design == "neon-pro":
+            initial_gradient = await page.locator("#reactorProgress").evaluate("el => getComputedStyle(el).backgroundImage")
         await page.locator("#startPause").click()
         await expect(page.locator("#startPause")).to_have_text("Пауза")
         await page.wait_for_function("parseFloat(document.querySelector('#clockRing').style.getPropertyValue('--progress')) < 100")
+        if design == "neon-pro":
+            await page.wait_for_function("""initial => {
+                const track = getComputedStyle(document.querySelector('#reactorProgress'));
+                return parseFloat(track.getPropertyValue('--progress')) < 100 &&
+                    track.backgroundImage.includes('conic-gradient') &&
+                    track.backgroundImage !== initial;
+            }""", arg=initial_gradient)
+            assert await page.locator(".pro-energy").evaluate("el => getComputedStyle(el).animationName") == "pro-energy"
+            await page.emulate_media(reduced_motion="reduce")
+            assert await page.locator(".pro-energy").evaluate("el => getComputedStyle(el).animationName") == "none"
+            await page.emulate_media(reduced_motion="no-preference")
         await page.locator("#startPause").click()
         await expect(page.locator("#startPause")).to_have_text("Продолжить")
         await open_screen(page, "progress")
@@ -153,16 +176,23 @@ async def scenario(browser, url, width, engine, design):
                 await page.reload()
                 await root_attr(page, "design", design)
                 await open_screen(page, "focus")
-                wave = page.locator(".lux-wave" if design == "black" else ".glass-wave")
-                await expect(wave).to_be_visible()
-                assert await wave.locator("use").evaluate("el => el.getBBox().width > 0")
+                if design == "neon-pro":
+                    await page.locator(".pro-reactor").locator("img").evaluate_all(
+                        "images => Promise.all(images.map(image => image.decode()))"
+                    )
+                    await open_screen(page, "assistant")
+                    await page.locator(".pro-brain").evaluate("image => image.decode()")
+                else:
+                    wave = page.locator(".lux-wave" if design == "black" else ".glass-wave")
+                    await expect(wave).to_be_visible()
+                    assert await wave.locator("use").evaluate("el => el.getBBox().width > 0")
                 await context.set_offline(False)
 
         await page.locator("#openSettings").click()
         await choose(page, "design", "lime")
         await root_attr(page, "design", "lime")
         await open_screen(page, "home")
-        await expect(page.locator(":is(.glass-art,.lux-art):visible")).to_have_count(0)
+        await expect(page.locator(":is(.glass-art,.lux-art,.pro-art):visible")).to_have_count(0)
         await expect(page.locator(".lime-home-stats")).to_be_visible()
         assert await page.locator(".lime-home-stats").evaluate("el => !!el.closest('.intro-copy')")
         await open_screen(page, "tasks")
