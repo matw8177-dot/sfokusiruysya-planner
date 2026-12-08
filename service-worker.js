@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sfokusiruysya-pwa-v23';
+const CACHE_NAME = 'sfokusiruysya-pwa-v24';
 const APP_FILES = [
   './',
   './index.html',
@@ -9,7 +9,7 @@ const APP_FILES = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_FILES)));
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_FILES.map(path => new Request(path, { cache:'reload' })))));
   self.skipWaiting();
 });
 
@@ -29,10 +29,17 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request).then((response) => {
-        if (response.ok) caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', response.clone()));
+      fetch(request, { cache:'no-cache' }).then(async (response) => {
+        if (response.ok) {
+          try {
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put('./index.html', response.clone());
+          } catch (error) {
+            console.warn('Не удалось обновить офлайн-копию.', error);
+          }
+        }
         return response;
-      }).catch(() => caches.match('./index.html'))
+      }).catch(async () => (await caches.open(CACHE_NAME)).match('./index.html'))
     );
     return;
   }
