@@ -5,7 +5,7 @@ import sys
 from playwright.async_api import async_playwright, expect
 from acceptance import KEY, URL
 
-DESIGNS = ("premium", "minimal", "ocean", "lavender", "sunset", "lime", "glass", "cyber")
+DESIGNS = ("premium", "minimal", "ocean", "lavender", "sunset", "lime", "glass", "black", "cyber")
 
 
 async def choose(page, kind, value):
@@ -32,7 +32,7 @@ async def scenario(context, url):
     await root_attr(page, "theme", "light")
     await expect(page.locator("#theme-light")).to_be_checked()
     await expect(page.locator(".design-preview")).to_have_count(len(DESIGNS))
-    await expect(page.locator(".collection-option label")).to_have_count(2)
+    await expect(page.locator(".collection-option label")).to_have_count(3)
     for choice in await page.locator(".collection-option label").all():
         await expect(choice).to_contain_text("Сейчас бесплатно")
     await page.evaluate("window.appearanceProbe = true")

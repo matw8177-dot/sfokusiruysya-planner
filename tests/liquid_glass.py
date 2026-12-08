@@ -1,4 +1,4 @@
-"""Liquid Glass layout, interactions, and standalone offline assets."""
+"""Collection layout, interactions, and standalone offline assets."""
 import asyncio
 import sys
 
@@ -6,17 +6,21 @@ from playwright.async_api import async_playwright, expect
 from acceptance import KEY, URL, open_screen
 from appearance import choose, root_attr
 
-ART_COUNTS = {"home": 1, "tasks": 0, "focus": 1, "progress": 4, "assistant": 2}
+ART_COUNTS = {
+    "glass": (".glass-art", {"home": 1, "tasks": 0, "focus": 1, "progress": 4, "assistant": 2}),
+    "black": (".lux-art", {"home": 1, "tasks": 1, "focus": 1, "progress": 4, "assistant": 1}),
+}
 
 
-async def check_layout(page, width):
+async def check_layout(page, width, design):
     baseline = None
-    for route, count in ART_COUNTS.items():
+    art_selector, counts = ART_COUNTS[design]
+    for route, count in counts.items():
         await open_screen(page, route)
         active = page.locator("[data-screen]:visible")
         assert await active.evaluate("el => el.scrollWidth <= el.clientWidth + 1"), route
         assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth"), route
-        art = active.locator(".glass-art:visible")
+        art = active.locator(f"{art_selector}:visible")
         await expect(art).to_have_count(count)
         assert await art.evaluate_all("""items => items.every(svg =>
             getComputedStyle(svg).pointerEvents === 'none' &&
@@ -37,7 +41,7 @@ async def check_layout(page, width):
             await expect(page.locator(parent + " #addTaskHere")).to_be_visible()
 
 
-async def scenario(browser, url, width, engine):
+async def scenario(browser, url, width, engine, design):
     context = await browser.new_context(
         viewport={"width": width, "height": 844},
         is_mobile=width <= 760, has_touch=width <= 760,
@@ -59,14 +63,14 @@ async def scenario(browser, url, width, engine):
         await page.goto(url + "#settings")
         if width <= 760:
             assert await page.locator("html").evaluate("el => el.classList.contains('standalone')")
-        await expect(page.locator('label[for="design-glass"]')).to_contain_text("Сейчас бесплатно")
-        await choose(page, "design", "glass")
-        await root_attr(page, "design", "glass")
-        await check_layout(page, width)
+        await expect(page.locator(f'label[for="design-{design}"]')).to_contain_text("Сейчас бесплатно")
+        await choose(page, "design", design)
+        await root_attr(page, "design", design)
+        await check_layout(page, width, design)
         await page.locator("#openSettings").click()
         await choose(page, "theme", "light")
         await root_attr(page, "theme", "light")
-        await check_layout(page, width)
+        await check_layout(page, width, design)
 
         await open_screen(page, "home")
         await expect(page.locator("#limeTasks")).to_have_text("1/2")
@@ -83,11 +87,20 @@ async def scenario(browser, url, width, engine):
         await page.locator("#taskForm .add-btn").click()
         await expect(page.locator("#taskList")).to_contain_text("Задача для проверки")
         created = page.locator(".task-item").filter(has_text="Задача для проверки")
+        if design == "black":
+            await page.locator(".task-filter-toggle summary").click()
+            await page.locator("#taskStatusFilter").select_option("done")
+            await expect(created).to_have_count(0)
+            await page.locator("#taskStatusFilter").select_option("all")
+            await page.locator(".task-filter-toggle summary").click()
+            await created.locator(".lux-task-actions summary").click()
         await created.locator(".edit-task-btn").click()
         await expect(page.locator("#taskEditDialog")).to_be_visible()
         await page.locator("#editTaskEstimate").fill("35")
         await page.locator("#taskEditForm button[type=submit]").click()
         await expect(created).to_contain_text("35 мин")
+        if design == "black":
+            await created.locator(".lux-task-actions summary").click()
         await created.locator(".focus-task-btn").click()
 
         await open_screen(page, "focus")
@@ -129,7 +142,7 @@ async def scenario(browser, url, width, engine):
         await page.locator("#personalAccent").select_option("pink")
         await page.wait_for_function("(key) => JSON.parse(localStorage[key]).personal?.accent === 'pink'", arg=KEY)
         await page.reload()
-        await root_attr(page, "design", "glass")
+        await root_attr(page, "design", design)
         await expect(page.locator("#personalAccent")).to_have_value("pink")
 
         if width == 390:
@@ -138,17 +151,18 @@ async def scenario(browser, url, width, engine):
             if engine == "chromium":
                 await context.set_offline(True)
                 await page.reload()
-                await root_attr(page, "design", "glass")
+                await root_attr(page, "design", design)
                 await open_screen(page, "focus")
-                await expect(page.locator(".glass-wave")).to_be_visible()
-                assert await page.locator(".glass-wave use").evaluate("el => el.getBBox().width > 0")
+                wave = page.locator(".lux-wave" if design == "black" else ".glass-wave")
+                await expect(wave).to_be_visible()
+                assert await wave.locator("use").evaluate("el => el.getBBox().width > 0")
                 await context.set_offline(False)
 
         await page.locator("#openSettings").click()
         await choose(page, "design", "lime")
         await root_attr(page, "design", "lime")
         await open_screen(page, "home")
-        await expect(page.locator(".glass-art:visible")).to_have_count(0)
+        await expect(page.locator(":is(.glass-art,.lux-art):visible")).to_have_count(0)
         await expect(page.locator(".lime-home-stats")).to_be_visible()
         assert await page.locator(".lime-home-stats").evaluate("el => !!el.closest('.intro-copy')")
         await open_screen(page, "tasks")
@@ -159,12 +173,12 @@ async def scenario(browser, url, width, engine):
         await context.close()
 
 
-async def main(url):
+async def main(url, design="glass"):
     async with async_playwright() as pw:
         for engine in ("chromium", "webkit"):
             async with await getattr(pw, engine).launch() as browser:
                 for width in (320, 375, 390, 430, 1440):
-                    await scenario(browser, url, width, engine)
+                    await scenario(browser, url, width, engine, design)
                     print(engine, width, "PASS", flush=True)
 
 

@@ -1132,6 +1132,7 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
 }
 </style>
   <link rel="stylesheet" href="./themes/liquid-glass.css">
+  <link rel="stylesheet" href="./themes/black-luxury.css">
 </head>
 <body>
   <!-- Static, shared ribbon shapes. All four silhouettes use cubic Bézier curves. -->
@@ -1350,6 +1351,127 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
       </g>
     </symbol>
   </svg>
+  <svg class="lux-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="lux-metal" x1="12%" y1="4%" x2="84%" y2="94%">
+        <stop stop-color="#422808"/>
+        <stop offset=".17" stop-color="#916028"/>
+        <stop offset=".32" stop-color="#3b230d"/>
+        <stop offset=".46" stop-color="#d29546"/>
+        <stop offset=".52" stop-color="#fff5c9"/>
+        <stop offset=".59" stop-color="#d79841"/>
+        <stop offset=".72" stop-color="#674217"/>
+        <stop offset=".87" stop-color="#321c08"/>
+        <stop offset=".96" stop-color="#eeb953"/>
+        <stop offset="1" stop-color="#fff1bc"/>
+      </linearGradient>
+      <linearGradient id="lux-fold-metal" x1="3%" y1="88%" x2="91%" y2="28%">
+        <stop stop-color="#120b02"/>
+        <stop offset=".20" stop-color="#6c4014"/>
+        <stop offset=".36" stop-color="#a36c2e"/>
+        <stop offset=".44" stop-color="#fff7dc"/>
+        <stop offset=".48" stop-color="#ffc56b"/>
+        <stop offset=".58" stop-color="#6e4017"/>
+        <stop offset=".73" stop-color="#221306"/>
+        <stop offset=".89" stop-color="#e9b65b"/>
+        <stop offset="1" stop-color="#412506"/>
+      </linearGradient>
+      <linearGradient id="lux-edge" x1="0%" y1="60%" x2="100%" y2="28%">
+        <stop stop-color="#dda753" stop-opacity="0"/>
+        <stop offset=".17" stop-color="#c88a3d" stop-opacity=".85"/>
+        <stop offset=".35" stop-color="#fff2c4"/>
+        <stop offset=".52" stop-color="#fff9e6"/>
+        <stop offset=".62" stop-color="#f7be6d"/>
+        <stop offset=".78" stop-color="#a57133"/>
+        <stop offset=".90" stop-color="#fff2c4"/>
+        <stop offset="1" stop-color="#ffca72" stop-opacity=".5"/>
+      </linearGradient>
+      <radialGradient id="lux-specular">
+        <stop stop-color="#fffdf3" stop-opacity=".98"/>
+        <stop offset=".15" stop-color="#ffda88" stop-opacity=".65"/>
+        <stop offset=".43" stop-color="#e3a343" stop-opacity=".25"/>
+        <stop offset="1" stop-color="#e3a343" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="lux-fade">
+        <stop stop-color="white" stop-opacity="0"/>
+        <stop offset=".22" stop-color="white" stop-opacity=".25"/>
+        <stop offset=".57" stop-color="white"/>
+      </linearGradient>
+      <mask id="lux-ribbon-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="260" height="140">
+        <path d="M0 0h260v140H0z" fill="url(#lux-fade)"/>
+      </mask>
+      <mask id="lux-corner-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="54">
+        <path d="M0 0h100v54H0z" fill="url(#lux-fade)"/>
+      </mask>
+      <linearGradient id="lux-taper" x1="0" y1="1" x2="1" y2="0">
+        <stop stop-color="white" stop-opacity=".8"/>
+        <stop offset=".56" stop-color="white"/>
+        <stop offset="1" stop-color="white" stop-opacity="0"/>
+      </linearGradient>
+      <mask id="lux-trail-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="390" height="164">
+        <path d="M0 0h390v164H0z" fill="url(#lux-taper)"/>
+      </mask>
+      <path id="lux-deadline-fold" d="M37 150C106 109 155 108 195 76C231 47 229 22 205-7L255-7C278 27 264 60 218 85C172 111 149 116 111 151Z"/>
+      <path id="lux-deadline-lip" d="M54 150C119 117 174 106 218 73C246 52 259 27 229-8L254-8C284 25 256 63 226 81C165 118 140 119 93 150Z"/>
+      <path id="lux-deadline-rim" d="M39 149C106 109 155 108 195 76C231 47 229 22 205-7M93 150C140 119 165 118 226 81C256 63 284 25 254-8"/>
+      <path id="lux-wave-fold" d="M-19 64C24 7 82 6 129 28C172 49 213 68 265 32C248 78 210 88 168 75C124 61 85 34 52 41C20 48 9 66-19 82Z"/>
+      <path id="lux-wave-lip" d="M-16 65C26 16 81 13 127 35C177 59 213 72 268 35C226 86 178 75 131 52C73 23 43 23-16 72Z"/>
+      <path id="lux-wave-rim" d="M-19 64C24 7 82 6 129 28C172 49 213 68 265 32M-7 73C38 36 66 29 104 43C148 59 184 90 233 67"/>
+      <path id="lux-wave-grain" d="M0 68C43 28 76 25 123 48C165 68 197 79 230 62M4 71C42 34 76 30 120 51C158 69 192 82 224 66M0 65C41 25 75 21 126 46C172 67 202 75 234 58"/>
+      <path id="lux-stat-fold" d="M-7 59C30 55 58 45 76 25C86 15 95 8 103-1L103 27C88 31 84 39 73 47C62 54 49 58 30 61Z"/>
+      <path id="lux-stat-rim" d="M-7 59C30 55 58 45 76 25C86 15 95 8 103-1M48 54C71 45 77 30 103 20"/>
+      <path id="lux-assistant-fold" d="M-13 9C67-18 105 27 162 44C205 57 238 41 251-7L270-8C272 54 226 85 179 74C121 60 89 5-13 22Z"/>
+      <path id="lux-assistant-lip" d="M10 6C85-6 114 38 169 56C211 71 248 49 261 7L271 16C254 75 213 91 169 69C109 38 86 2 10 10Z"/>
+      <path id="lux-assistant-tail" d="M93 9C137 32 156 78 209 100C229 108 250 104 269 95V116C222 122 199 111 177 89C148 60 126 29 93 9Z"/>
+      <path id="lux-assistant-rim" d="M-9 10C74-14 112 46 169 56C211 71 248 49 261 7M-6 18C87-2 125 64 179 74C226 85 272 54 270-8M93 9C137 32 156 78 209 100C229 108 250 104 269 95"/>
+      <path id="lux-trail-body" d="M-20 174C25 137 23 106 72 71C133 28 206 30 373 4C293 39 211 47 159 84C111 118 81 141-20 174Z"/>
+      <path id="lux-trail-rim" d="M-20 174C25 137 23 106 72 71C133 28 206 30 373 4M19 157C76 138 110 112 159 84C211 47 293 39 373 4"/>
+      <path id="lux-trail-grain" d="M-5 161C38 119 44 98 88 73C163 31 249 32 373 4M4 161C52 121 51 101 99 74C176 32 250 34 373 4M12 161C55 126 68 105 112 77C185 33 263 34 373 4M24 161C67 125 78 109 123 79C196 36 266 35 373 4"/>
+    </defs>
+    <symbol id="lux-deadline" viewBox="0 0 260 140" preserveAspectRatio="none">
+      <g mask="url(#lux-ribbon-fade)">
+        <use href="#lux-deadline-fold" fill="url(#lux-metal)"/>
+        <use href="#lux-deadline-lip" fill="url(#lux-fold-metal)"/>
+        <use href="#lux-deadline-rim" fill="none" stroke="url(#lux-edge)" stroke-width="1.7"/>
+        <ellipse cx="227" cy="54" rx="28" ry="15" fill="url(#lux-specular)" transform="rotate(-52 227 54)"/>
+        <ellipse cx="145" cy="116" rx="36" ry="8" fill="url(#lux-specular)" transform="rotate(-25 145 116)"/>
+      </g>
+    </symbol>
+    <symbol id="lux-dial-wave" viewBox="0 0 260 97" preserveAspectRatio="none">
+      <use href="#lux-wave-fold" fill="url(#lux-metal)"/>
+      <use href="#lux-wave-lip" fill="url(#lux-fold-metal)"/>
+      <use href="#lux-wave-grain" fill="none" stroke="#ffe0a080" stroke-width=".34"/>
+      <use href="#lux-wave-rim" fill="none" stroke="url(#lux-edge)" stroke-width="1.5"/>
+      <ellipse cx="95" cy="19" rx="22" ry="5" fill="url(#lux-specular)" transform="rotate(15 95 19)"/>
+      <ellipse cx="214" cy="68" rx="25" ry="9" fill="url(#lux-specular)" transform="rotate(-17 214 68)"/>
+    </symbol>
+    <symbol id="lux-stat" viewBox="0 0 100 54" preserveAspectRatio="none">
+      <g mask="url(#lux-corner-fade)">
+        <use href="#lux-stat-fold" fill="url(#lux-fold-metal)"/>
+        <use href="#lux-stat-rim" fill="none" stroke="url(#lux-edge)" stroke-width="1.6"/>
+        <ellipse cx="82" cy="28" rx="21" ry="7" fill="url(#lux-specular)" transform="rotate(-43 82 28)"/>
+      </g>
+    </symbol>
+    <symbol id="lux-assistant" viewBox="0 0 260 140" preserveAspectRatio="none">
+      <g mask="url(#lux-ribbon-fade)">
+        <use href="#lux-assistant-tail" fill="url(#lux-metal)"/>
+        <use href="#lux-assistant-fold" fill="url(#lux-metal)"/>
+        <use href="#lux-assistant-lip" fill="url(#lux-fold-metal)"/>
+        <use href="#lux-assistant-rim" fill="none" stroke="url(#lux-edge)" stroke-width="1.7"/>
+        <ellipse cx="206" cy="62" rx="32" ry="9" fill="url(#lux-specular)" transform="rotate(-19 206 62)"/>
+        <ellipse cx="248" cy="29" rx="22" ry="6" fill="url(#lux-specular)" transform="rotate(-57 248 29)"/>
+      </g>
+    </symbol>
+    <symbol id="lux-task-trail" viewBox="0 0 390 164" preserveAspectRatio="none">
+      <g mask="url(#lux-trail-fade)">
+        <use href="#lux-trail-body" fill="url(#lux-fold-metal)" opacity=".42"/>
+        <use href="#lux-trail-grain" fill="none" stroke="#d49752a0" stroke-width=".43"/>
+        <use href="#lux-trail-rim" fill="none" stroke="url(#lux-edge)" stroke-width="1"/>
+        <ellipse cx="48" cy="100" rx="20" ry="5" fill="url(#lux-specular)" opacity=".87" transform="rotate(-43 48 100)"/>
+        <ellipse cx="162" cy="80" rx="28" ry="5" fill="url(#lux-specular)" opacity=".68" transform="rotate(-28 162 80)"/>
+      </g>
+    </symbol>
+  </svg>
   <main class="shell">
     <header class="topbar">
       <a class="brand" href="#home" data-route="home" aria-label="Сфокусируйся — главная">
@@ -1380,6 +1502,7 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
 
     <section class="deadline" data-home-block="deadline" aria-labelledby="deadlineHeading">
       <svg class="lime-ribbon lime-deadline" viewBox="0 0 160 220" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#lime-deadline-art"/></svg>
+      <svg class="lux-art lux-deadline-art" aria-hidden="true" focusable="false"><use href="#lux-deadline" width="100%" height="100%"/></svg>
       <svg class="glass-art glass-deadline-art" aria-hidden="true" focusable="false"><use href="#glass-deadline-art" width="100%" height="100%"/></svg>
       <div>
         <div class="deadline-head"><span class="live-dot" aria-hidden="true"></span><span class="eyebrow" id="deadlineHeading">Твой главный дедлайн</span></div>
@@ -1401,7 +1524,7 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
     </section>
 
     <section class="smart-focus-card" data-home-block="recommend" aria-labelledby="smartFocusHeading">
-      <h2 class="smart-focus-heading" id="smartFocusHeading"><span class="live-dot" aria-hidden="true"></span>На чём сфокусироваться сейчас?</h2>
+      <h2 class="smart-focus-heading" id="smartFocusHeading"><span class="live-dot" aria-hidden="true"></span><svg class="lux-label lux-recommend-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 15 9l6.5 3-6.5 3-3 6.5L9 15l-6.5-3L9 9Z"/></svg><span class="standard-label">На чём сфокусироваться сейчас?</span><span class="lux-label">Рекомендация дня</span></h2>
       <div class="smart-focus-content" id="smartFocusContent" aria-live="polite"></div>
     </section>
 
@@ -1430,8 +1553,8 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
         <div class="task-overview" id="taskOverview" hidden><div class="task-overview-copy"><span id="taskProgressText">0 выполнено · 0 в работе</span><span id="taskProgressPercent">0%</span></div><div class="task-progress-track" role="progressbar" aria-label="Выполнение задач" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="taskProgressFill"></span></div></div>
         <details class="task-filter-toggle">
           <summary class="btn">Фильтры и сортировка</summary>
-        <div class="task-filters">
-          <div class="period-filters" role="group" aria-label="Показать задания за период">
+        <div class="task-filters" id="taskFilters">
+          <div class="period-filters" id="taskPeriodFilters" role="group" aria-label="Показать задания за период">
             <button class="period-filter active" type="button" data-task-period="all" aria-pressed="true">Все</button>
             <button class="period-filter" type="button" data-task-period="today" aria-pressed="false">Сегодня</button>
             <button class="period-filter" type="button" data-task-period="week" aria-pressed="false">Неделя</button>
@@ -1441,6 +1564,8 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
           <label class="filter-field" for="taskSort"><span>Сортировка</span><select class="field" id="taskSort"><option value="urgency">Сначала срочные</option><option value="deadline">Ближайший срок</option><option value="priority">Высокий приоритет</option><option value="created">Сначала новые</option></select></label>
         </div>
         </details>
+        <svg class="lux-art lux-trail" aria-hidden="true" focusable="false"><use href="#lux-task-trail" width="100%" height="100%"/></svg>
+        <div class="lux-period-slot"></div>
         <ul class="task-list" id="taskList"></ul>
         <dialog class="task-dialog" id="taskEditDialog">
           <form class="dialog-form" id="taskEditForm">
@@ -1478,6 +1603,7 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
           <div class="clock" id="clockRing" role="timer" aria-label="25 минут 00 секунд">
             <div class="lime-wave-clip" aria-hidden="true"><svg class="lime-ribbon lime-focus-wave" viewBox="0 0 220 78" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#lime-focus-art"/></svg></div>
             <div class="glass-orbit" aria-hidden="true"><svg class="glass-art glass-wave" aria-hidden="true" focusable="false"><use href="#glass-sphere-art" width="100%" height="100%"/></svg></div>
+            <div class="lux-dial-art" aria-hidden="true"><svg class="lux-art lux-wave" aria-hidden="true" focusable="false"><use href="#lux-dial-wave" width="100%" height="100%"/></svg></div>
             <div class="clock-inner"><svg class="lime-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5c1 8-4 13-9 13-3 0-5-2-5-5 0-5 6-7 14-8Z"/><path d="M4 20c4-5 7-7 11-10"/></svg><span class="timer-time" id="timerDisplay">25:00</span><span class="timer-caption" id="timerCaption">Время учиться</span></div>
           </div>
           <div class="timer-actions">
@@ -1501,10 +1627,10 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
           </div>
         </div>
         <div class="analytics-stats">
-          <div class="analytics-stat"><svg class="glass-art glass-stat-art" aria-hidden="true" focusable="false"><use href="#glass-stat-art" width="100%" height="100%"/></svg><svg class="lime-ribbon lime-stat" viewBox="0 0 62 41" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#lime-stat-art"/></svg><svg class="lime-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><small>Время в фокусе</small><strong id="aMinutes"></strong></div>
-          <div class="analytics-stat"><svg class="glass-art glass-stat-art" aria-hidden="true" focusable="false"><use href="#glass-stat-art" width="100%" height="100%"/></svg><svg class="lime-ribbon lime-stat" viewBox="0 0 62 41" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#lime-stat-art"/></svg><svg class="lime-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m8 12 3 3 5-6"/></svg><small>Выполнено задач</small><strong id="aTasks"></strong></div>
-          <div class="analytics-stat"><svg class="glass-art glass-stat-art" aria-hidden="true" focusable="false"><use href="#glass-stat-art" width="100%" height="100%"/></svg><svg class="lime-ribbon lime-stat" viewBox="0 0 62 41" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#lime-stat-art"/></svg><svg class="lime-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="3"/><path d="M8 3v6m8-6v6M4 10h16"/></svg><small>Учебные сессии</small><strong id="aSessions"></strong></div>
-          <div class="analytics-stat"><svg class="glass-art glass-stat-art" aria-hidden="true" focusable="false"><use href="#glass-stat-art" width="100%" height="100%"/></svg><svg class="lime-ribbon lime-stat" viewBox="0 0 62 41" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#lime-stat-art"/></svg><svg class="lime-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5 5 10a5 5 0 1 1-10 0c0-2 2-4 3-5-.2 2 1 3 2 3 2-3 1-5 0-8Z"/></svg><small>Серия дней подряд</small><strong id="aStreak"></strong></div>
+          <div class="analytics-stat"><svg class="lux-art lux-stat-art" aria-hidden="true" focusable="false"><use href="#lux-stat" width="100%" height="100%"/></svg><svg class="glass-art glass-stat-art" aria-hidden="true" focusable="false"><use href="#glass-stat-art" width="100%" height="100%"/></svg><svg class="lime-ribbon lime-stat" viewBox="0 0 62 41" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#lime-stat-art"/></svg><svg class="lime-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><small>Время в фокусе</small><strong id="aMinutes"></strong></div>
+          <div class="analytics-stat"><svg class="lux-art lux-stat-art" aria-hidden="true" focusable="false"><use href="#lux-stat" width="100%" height="100%"/></svg><svg class="glass-art glass-stat-art" aria-hidden="true" focusable="false"><use href="#glass-stat-art" width="100%" height="100%"/></svg><svg class="lime-ribbon lime-stat" viewBox="0 0 62 41" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#lime-stat-art"/></svg><svg class="lime-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m8 12 3 3 5-6"/></svg><small>Выполнено задач</small><strong id="aTasks"></strong></div>
+          <div class="analytics-stat"><svg class="lux-art lux-stat-art" aria-hidden="true" focusable="false"><use href="#lux-stat" width="100%" height="100%"/></svg><svg class="glass-art glass-stat-art" aria-hidden="true" focusable="false"><use href="#glass-stat-art" width="100%" height="100%"/></svg><svg class="lime-ribbon lime-stat" viewBox="0 0 62 41" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#lime-stat-art"/></svg><svg class="lime-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="3"/><path d="M8 3v6m8-6v6M4 10h16"/></svg><small>Учебные сессии</small><strong id="aSessions"></strong></div>
+          <div class="analytics-stat"><svg class="lux-art lux-stat-art" aria-hidden="true" focusable="false"><use href="#lux-stat" width="100%" height="100%"/></svg><svg class="glass-art glass-stat-art" aria-hidden="true" focusable="false"><use href="#glass-stat-art" width="100%" height="100%"/></svg><svg class="lime-ribbon lime-stat" viewBox="0 0 62 41" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#lime-stat-art"/></svg><svg class="lime-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5 5 10a5 5 0 1 1-10 0c0-2 2-4 3-5-.2 2 1 3 2 3 2-3 1-5 0-8Z"/></svg><small>Серия дней подряд</small><strong id="aStreak"></strong></div>
         </div>
         <div class="analytics-columns">
           <figure><h3>Учебная активность</h3><div id="activityChart"></div><figcaption id="chartDetail" aria-live="polite"></figcaption></figure>
@@ -1530,7 +1656,7 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
         <svg class="assistant-chevron" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="m4 7 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
       </summary>
       <div class="assistant-content">
-        <div class="assistant-feature"><svg class="glass-art glass-assistant-art" aria-hidden="true" focusable="false"><use href="#glass-assistant-art" width="100%" height="100%"/></svg><svg class="glass-art glass-assistant-fold" aria-hidden="true" focusable="false"><use href="#glass-deadline-art" width="100%" height="100%"/></svg><h2 class="glass-assistant-heading">Твой умный помощник</h2><svg class="lime-ribbon lime-assistant" viewBox="0 0 220 106" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#lime-assistant-art"/></svg><p id="assistantTip"></p><button class="btn btn-primary" type="button" id="assistantAction"></button></div>
+        <div class="assistant-feature"><svg class="lux-art lux-assistant-art" aria-hidden="true" focusable="false"><use href="#lux-assistant" width="100%" height="100%"/></svg><svg class="glass-art glass-assistant-art" aria-hidden="true" focusable="false"><use href="#glass-assistant-art" width="100%" height="100%"/></svg><svg class="glass-art glass-assistant-fold" aria-hidden="true" focusable="false"><use href="#glass-deadline-art" width="100%" height="100%"/></svg><h2 class="glass-assistant-heading">Твой умный помощник</h2><svg class="lime-ribbon lime-assistant" viewBox="0 0 220 106" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#lime-assistant-art"/></svg><p id="assistantTip"></p><button class="btn btn-primary" type="button" id="assistantAction"></button></div>
         <h3 class="glass-quick-heading">Быстрые вопросы</h3>
         <div class="assistant-quick" role="group" aria-label="Быстрые вопросы">
           <button type="button" class="btn" data-question="plan" aria-pressed="false"><svg class="glass-label" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Zm3-3v6m8-6v6M3 11h18m-12 5 2 2 4-4"/></svg>Что делать сегодня?</button>
@@ -1556,7 +1682,7 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
       </div>
     </details>
         <details class="adaptive card" id="adaptivePlan">
-          <summary>Адаптивный план</summary>
+          <summary><svg class="lux-label lux-adaptive-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5"/></svg>Адаптивный план</summary>
           <div class="adaptive-values">
             <span>На сегодня<strong id="adaptiveMinutes"></strong></span>
             <span>Фокус-сессия<strong id="adaptiveSession"></strong></span>
@@ -1646,6 +1772,14 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
               <label for="design-glass">
                 <span class="design-preview" data-design="glass" aria-hidden="true"><i></i><b></b><em></em><small></small></span>
                 <span class="design-name">Liquid Glass <span class="collection-mark">PREMIUM</span></span>
+                <span class="design-description">Сейчас бесплатно</span>
+              </label>
+            </div>
+            <div class="appearance-choice collection-option lux-collection-choice">
+              <input type="radio" name="design" id="design-black" value="black">
+              <label for="design-black">
+                <span class="design-preview" data-design="black" aria-hidden="true"><i></i><b></b><em></em><small></small></span>
+                <span class="design-name">Black Luxury <span class="collection-mark">PREMIUM</span></span>
                 <span class="design-description">Сейчас бесплатно</span>
               </label>
             </div>
@@ -1795,7 +1929,8 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
       } catch (error) { console.warn('Не удалось прочитать сохранённые данные.', error); }
       const systemTheme = matchMedia('(prefers-color-scheme: dark)');
       const themeModes = ['light','dark','system'];
-      const designs = ['premium','minimal','ocean','lavender','sunset','cyber','lime','glass'];
+      const designs = ['premium','minimal','ocean','lavender','sunset','cyber','lime','glass','black'];
+      const compactCollectionDesigns = ['glass','black'];
       const savedTaskFilters = state.taskFilters && typeof state.taskFilters === 'object' ? state.taskFilters : {};
       state.taskFilters = {
         period:['all','today','week'].includes(savedTaskFilters.period) ? savedTaskFilters.period : 'all',
@@ -1994,9 +2129,9 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
         const summary = homeNodes.get('summary');
         const deadline = homeNodes.get('deadline');
         const metrics = $('.lime-home-stats');
-        // In the default Glass composition the same summary metrics follow the deadline.
+        // In compact collection layouts the same summary metrics follow the deadline.
         // A custom block order or a hidden summary keeps the metrics with their original block.
-        if (document.documentElement.dataset.design === 'glass' &&
+        if (compactCollectionDesigns.includes(document.documentElement.dataset.design) &&
             summary.parentElement === home && summary.nextElementSibling === deadline) {
           if (deadline.nextElementSibling !== metrics) deadline.after(metrics);
         } else if (!summary.contains(metrics)) {
@@ -2030,21 +2165,24 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
         state.personal = options;
         persist(); renderPersonal();
       }
-      const glassMobile = matchMedia('(max-width:760px)');
-      function placeGlassTaskButton() {
-        const mobileGlass = glassMobile.matches && document.documentElement.dataset.design === 'glass';
-        const destination = mobileGlass ? $('.glass-task-footer') : $('#taskHeadActions');
+      const compactMobile = matchMedia('(max-width:760px)');
+      function placeTaskButton() {
+        const compactDock = compactMobile.matches && compactCollectionDesigns.includes(document.documentElement.dataset.design);
+        const destination = compactDock ? $('.glass-task-footer') : $('#taskHeadActions');
         const button = $('#addTaskHere');
         if (button.parentElement !== destination) destination.append(button);
       }
-      glassMobile.addEventListener('change', placeGlassTaskButton);
+      compactMobile.addEventListener('change', placeTaskButton);
       function renderAppearance() {
         const mode = themeModes.includes(state.theme) ? state.theme : 'dark';
         const design = designs.includes(state.design) ? state.design : 'premium';
         const root = document.documentElement;
         root.dataset.theme = mode === 'system' ? (systemTheme.matches ? 'dark' : 'light') : mode;
         root.dataset.design = design;
-        placeGlassTaskButton();
+        placeTaskButton();
+        const periodFilters = $('#taskPeriodFilters');
+        const periodSlot = design === 'black' ? $('.lux-period-slot') : $('#taskFilters');
+        if (periodFilters.parentElement !== periodSlot) periodSlot.prepend(periodFilters);
         $('#theme-'+mode).checked = true;
         $('#design-'+design).checked = true;
         const themeMeta = document.querySelector('meta[name="theme-color"]');
@@ -2058,10 +2196,12 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
       document.querySelectorAll('input[name="theme-mode"],input[name="design"]').forEach(input => {
         onWrite(input, 'change', (_, selection) => {
           if (!selection.checked) return;
+          const previousDesign = state.design;
           if (input.name === 'design') state.design = selection.value;
           else state.theme = selection.value;
           persist();
           renderAppearance();
+          if ((previousDesign === 'black') !== (state.design === 'black')) renderTasks();
         });
       });
       document.querySelectorAll('[data-personal]').forEach(control => {
@@ -2095,9 +2235,11 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
         persist(); renderPersonal();
       });
       onWrite($('#resetAppearance'), 'click', () => {
+        const compactTasks = state.design === 'black';
         state.design = 'premium';
         persist();
         renderAppearance();
+        if (compactTasks) renderTasks();
       });
       const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
       const eventName = $('#eventName'), eventDate = $('#eventDate');
@@ -2368,13 +2510,23 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
         }
         list.innerHTML = visible.map(task => `<li class="task-item ${task.done ? 'done' : ''} ${task.id === finishedId ? 'task-finished' : ''}" data-id="${escapeHtml(task.id)}">
           <input class="check" type="checkbox" aria-label="Отметить выполненной" ${task.done ? 'checked' : ''}>
-          <div class="task-copy"><div class="task-name">${escapeHtml(task.name)}</div><div class="task-meta"><span class="tag">${escapeHtml(task.subject)}</span><span class="task-status ${task.done ? 'done' : 'open'}">${task.done ? 'Выполнено' : 'В работе'}</span>${task.urgent && !task.done ? '<span class="urgent">Срочно</span>' : ''}${getPriorityBadge(task.priority)}${getDueBadge(task, today, weekEndKey)}${task.estimatedMinutes ? `<span class="lime-only">${escapeHtml(task.estimatedMinutes)} мин</span>` : ''}</div></div>
+          <div class="task-copy"><div class="task-name">${escapeHtml(task.name)}</div><div class="task-meta"><span class="tag">${escapeHtml(task.subject)}</span><span class="task-status ${task.done ? 'done' : 'open'}">${task.done ? 'Выполнено' : 'В работе'}</span>${task.urgent && !task.done ? '<span class="urgent">Срочно</span>' : ''}${getPriorityBadge(task.priority, state.design === 'black')}${getDueBadge(task, today, weekEndKey)}${task.estimatedMinutes ? `<span class="lime-only">${escapeHtml(task.estimatedMinutes)} мин</span>` : ''}</div></div>
           <div class="task-actions"><button class="focus-task-btn" type="button">Взять в фокус</button><button class="delete-btn" type="button" aria-label="Удалить задачу">×</button></div>
         </li>`).join('');
         list.querySelectorAll('.task-item').forEach(row => {
           const task = state.tasks.find(item => item.id === row.dataset.id);
           const editButton = document.createElement('button'); editButton.type = 'button'; editButton.className = 'edit-task-btn'; editButton.textContent = 'Изменить'; editButton.setAttribute('aria-label', 'Изменить задачу');
-          row.querySelector('.task-actions').prepend(editButton);
+          const actions = row.querySelector('.task-actions');
+          actions.prepend(editButton);
+          if (state.design === 'black') {
+            const disclosure = document.createElement('details');
+            disclosure.className = 'lux-task-actions';
+            const summary = document.createElement('summary');
+            summary.setAttribute('aria-label', 'Действия с задачей');
+            summary.textContent = '⋯';
+            actions.before(disclosure);
+            disclosure.append(summary, actions);
+          }
           editButton.addEventListener('click', () => openTaskEditor(task));
           onWrite(row.querySelector('.check'), 'change', (_, {checked}) => { const current = state.tasks.find(item => item.id === task.id);
             if (!current || current.done === checked) return;
@@ -2423,9 +2575,11 @@ dialog[open] { animation:dialog-enter var(--motion-time) var(--motion-ease); }
         const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'учебные-задачи-' + todayKey() + '.csv'; link.click();
         setTimeout(() => URL.revokeObjectURL(link.href),1000);
       });
-      function getPriorityBadge(value) {
+      function getPriorityBadge(value, concise = false) {
         const priority = normalizeTaskPriority(value);
-        return `<span class="priority-badge ${priority}">Приоритет: ${TASK_PRIORITY_LABELS[priority]}</span>`;
+        const label = TASK_PRIORITY_LABELS[priority];
+        if (concise) return `<span class="priority-badge ${priority}" title="Приоритет: ${label}">${label}</span>`;
+        return `<span class="priority-badge ${priority}">Приоритет: ${label}</span>`;
       }
       function dueCategory(value, today, weekEnd) {
         if (!value) return 5;

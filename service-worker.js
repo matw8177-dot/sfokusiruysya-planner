@@ -1,9 +1,10 @@
-const CACHE_NAME = 'sfokusiruysya-pwa-v35';
+const CACHE_NAME = 'sfokusiruysya-pwa-v36';
 const APP_FILES = [
   './',
   './index.html',
   './manifest.webmanifest',
   './themes/liquid-glass.css',
+  './themes/black-luxury.css',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png'
