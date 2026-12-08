@@ -116,7 +116,7 @@ async def scenario(context, url, width):
     await screen(page, "settings")
     await expect(page.locator("#exportTasks")).to_be_visible()
     theme_before = await page.locator("html").get_attribute("data-theme")
-    await page.locator("#themeToggle").click()
+    await page.locator('label[for="theme-' + ("light" if theme_before == "dark" else "dark") + '"]').click()
     await expect(page.locator("html")).not_to_have_attribute("data-theme", theme_before)
     assert await page.evaluate("window.navigationMarker === 42"), "full page navigation"
     await page.go_back()
