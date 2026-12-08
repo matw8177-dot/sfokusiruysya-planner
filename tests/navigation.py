@@ -29,7 +29,7 @@ async def check_layout(page, width, route):
         assert abs(area["y"] + area["height"] - dock["y"]) <= 1, (route, dock, area)
         assert await active.evaluate("el => el.scrollWidth <= el.clientWidth + 1"), route
         if route in ("focus", "assistant") and height >= 800:
-            card = await active.locator(".card").bounding_box()
+            card = await active.locator(".card").first.bounding_box()
             assert card["height"] < area["height"] - 16, (route, card, area)
         # Long content scrolls inside the screen and leaves the shared dock in place.
         await active.evaluate("el => el.scrollTo({top:el.scrollHeight,behavior:'instant'})")
@@ -45,6 +45,9 @@ async def scenario(context, url, width):
     await page.goto(url)
     await expect(page.locator("#dailyPlanContent")).not_to_be_empty()
     await screen(page, "home")
+    await page.locator('#eventDate').fill("2000-01-01")
+    await expect(page.locator('#deadlinePast')).to_be_visible()
+    await expect(page.locator('#deadlineCountdown')).to_be_hidden()
     await page.evaluate("window.navigationMarker = 42")
     for route in ROUTES:
         await open_screen(page, route)
@@ -61,19 +64,37 @@ async def scenario(context, url, width):
         await page.set_viewport_size({"width":width, "height":800})
     await page.locator("#quickTask").click()
     await screen(page, "tasks")
+    await expect(page.locator("#taskCreateDialog")).to_be_visible()
     await expect(page.locator("#taskInput")).to_be_focused()
+    await page.wait_for_function('document.querySelector("#taskCreateDialog").getAnimations().every(a => a.playState !== "running")')
+    modal = await page.locator("#taskCreateDialog").bounding_box()
+    if width < 761:
+        assert abs(modal["y"] + modal["height"] - 800) <= 1, modal
+    else:
+        assert modal["x"] > 0 and modal["y"] > 0, modal
     await page.locator("#taskInput").fill("Черновик для проверки переходов")
     await page.locator("#taskDueDate").fill("2035-09-01")
     due = await page.locator("#taskDueDate").bounding_box()
     add = await page.locator("#taskForm .add-btn").bounding_box()
     assert add["x"] >= due["x"] + due["width"] + 9, (due, add)
+    await page.locator("#closeTaskCreate").click()
     await open_screen(page, "assistant")
+    await page.locator('[data-question="deadline"]').click()
+    await expect(page.locator("#assistantAnswer")).to_contain_text("Дата уже прошла")
+    await page.locator("#adaptivePlan summary").click()
+    await expect(page.locator("#adaptiveMinutes")).to_be_visible()
     await page.locator("#assistantAction").click()
     await screen(page, "tasks")
     await expect(page.locator("#taskInput")).to_have_value("Черновик для проверки переходов")
     await expect(page.locator("#taskDueDate")).to_have_value("2035-09-01")
     await page.locator("#taskForm .add-btn").click()
+    await expect(page.locator("#taskCreateDialog")).to_be_hidden()
     await expect(page.locator("#taskList")).to_contain_text("Черновик для проверки переходов")
+    await expect(page.locator("#taskStatusFilter")).to_be_hidden()
+    await page.locator(".task-filter-toggle summary").click()
+    await page.locator("#taskStatusFilter").select_option("done")
+    await expect(page.locator("#taskList")).to_contain_text("По этим фильтрам")
+    await page.locator("#taskStatusFilter").select_option("all")
     await open_screen(page, "focus")
     await page.locator("#startPause").click()
     await expect(page.locator("#startPause")).to_have_text("Пауза")
@@ -124,7 +145,7 @@ async def main(url):
                 continue
             async with browser:
                 for width in WIDTHS:
-                    context = await browser.new_context(viewport={"width": width, "height": 800})
+                    context = await browser.new_context(viewport={"width": width, "height": 800}, reduced_motion="reduce")
                     try:
                         await asyncio.wait_for(scenario(context, url, width), 35)
                         totals[0] += 1

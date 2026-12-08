@@ -698,6 +698,81 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
   .topbar { padding-top:max(28px,calc(env(safe-area-inset-top,0px) + 12px)); }
 }
 @media (max-width:380px) { .shell { --screen-gutter:12px; } }
+
+/* Compact density tokens sit on top of the existing theme palette. */
+:root {
+  --compact-gap:12px;
+  --compact-pad:clamp(14px,2.4vw,24px);
+  --compact-control:44px;
+  --compact-heading:clamp(18px,2.1vw,22px);
+  --compact-radius:var(--radius-md);
+  --compact-card-shadow:0 6px 20px color-mix(in srgb,var(--text) 4%,transparent);
+}
+.app-screen :is(.card,.deadline,.daily-plan,.smart-focus-card) { box-shadow:var(--compact-card-shadow); }
+.app-screen .section-title { font-size:var(--compact-heading); }
+.page-intro { margin-bottom:var(--compact-gap); }
+.deadline,.daily-plan,.smart-focus-card { padding:var(--compact-pad); margin-bottom:var(--compact-gap); min-height:0; }
+.deadline { gap:10px 24px; }
+.deadline-controls { margin-top:7px; }
+.deadline-past { margin:0; color:var(--warm); font-size:13px; }
+.time-unit strong { font-size:clamp(24px,6vw,32px); }
+.daily-plan { gap:10px; }
+.daily-plan-stat,.daily-plan-item,.analytics-stat { background:var(--surface-raised); border:0; border-radius:var(--compact-radius); }
+.daily-plan-list { gap:4px; }
+.daily-plan-footer { gap:8px; }
+.tasks-card,.focus-card,.analytics { padding:var(--compact-pad); }
+.task-filter-toggle { margin-top:10px; }
+.task-filter-toggle summary { display:inline-flex; align-items:center; gap:9px; min-height:var(--compact-control); list-style:none; }
+.task-filter-toggle summary::-webkit-details-marker { display:none; }
+.task-filter-toggle summary::after { content:'⌄'; }
+.task-filter-toggle[open] summary::after { transform:rotate(180deg); }
+.task-filter-toggle .task-filters { margin:8px 0 0; gap:8px; }
+.task-list { gap:0; margin-top:8px; }
+.task-item { border:0; border-bottom:1px solid var(--line); border-radius:0; background:none; padding-block:10px; }
+.task-item:last-child { border-bottom:0; }
+.task-create-dialog { width:min(580px,calc(100% - 24px)); }
+.task-create-dialog .task-form { grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:10px; }
+.task-create-dialog .task-due-row,.task-create-dialog .urgent-toggle { grid-column:1/-1; }
+.task-create-dialog .urgent-toggle { margin:0; }
+.task-create-dialog h2 { margin:0; font-size:var(--compact-heading); }
+.task-create-dialog .task-entry { max-height:9em; overflow-y:auto; }
+.task-create-dialog select,.task-filter-toggle select,.daily-plan-setting :is(select,input) { min-height:var(--compact-control); }
+@keyframes task-sheet-enter { from { transform:translateY(12px); opacity:.8; } to { transform:none; opacity:1; } }
+.task-create-dialog #closeTaskCreate { width:var(--compact-control); height:var(--compact-control); }
+.focus-card .session-count { border:0; background:var(--surface-raised); }
+.timer-wrap { row-gap:8px; }
+.clock { width:224px; }
+.analytics-stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0 16px; }
+.analytics-stat { padding:10px 12px; }
+.chart-bars { border-radius:var(--compact-radius) var(--compact-radius) 0 0; background:repeating-linear-gradient(to top,var(--line) 0px,var(--line) 1px,var(--surface-raised) 1px,var(--surface-raised) 25%); }
+.chart-bars i { width:62%; border-radius:5px 5px 0 0; }
+#activityChart.analysis-note { padding:10px 12px; background:var(--surface-raised); border-radius:var(--compact-radius); }
+#activityChart.analysis-note + figcaption:empty { display:none; }
+.analysis-results { margin-top:12px; padding-top:10px; }
+.assistant-quick { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.assistant-quick .btn { padding:6px 10px; min-height:var(--compact-control); }
+.assistant-quick .btn[aria-pressed=true] { color:var(--accent-ink); background:var(--accent-soft); }
+.assistant-answer { padding:10px; border-radius:var(--compact-radius); background:var(--surface-raised); }
+.adaptive.card { margin-top:var(--compact-gap); padding:0 var(--compact-pad) 0; }
+.adaptive.card[open] { padding-bottom:var(--compact-pad); }
+.adaptive.card summary { min-height:var(--compact-control); cursor:pointer; }
+.adaptive.card summary::after { float:right; }
+.adaptive.card p { margin:6px 0; overflow-wrap:anywhere; color:var(--text-secondary); }
+@media (max-width:760px) {
+  .task-create-dialog[open] { animation:task-sheet-enter .2s ease-out; }
+  .task-create-dialog {
+    position:fixed; inset:auto 0 0; margin:0; width:100%; max-width:none;
+    max-height:calc(100vh - env(safe-area-inset-top,0px) - 12px);
+    max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px);
+    padding:var(--compact-pad) var(--compact-pad) max(var(--compact-pad),env(safe-area-inset-bottom,0px));
+    border-radius:var(--radius-lg) var(--radius-lg) 0 0; border-bottom:0;
+  }
+  .task-create-dialog .task-subject { grid-column:1; }
+  .task-create-dialog .task-priority { grid-column:2; }
+  .task-create-dialog .task-subject select,.task-create-dialog .task-priority select { width:100%; }
+  .daily-plan-head,.daily-plan-footer { flex-direction:row; flex-wrap:wrap; }
+  .daily-plan-actions { width:auto; }
+}
 </style>
 </head>
 <body>
@@ -738,6 +813,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         <div class="deadline-empty-copy"><strong>Пока без дедлайна</strong><span>Добавь важную дату — отсчёт появится здесь.</span></div>
         <button class="deadline-add" id="addDeadline" type="button">Добавить дату</button>
       </div>
+      <p class="deadline-past" id="deadlinePast" hidden>Срок уже прошёл. Дату можно изменить.</p>
       <div class="countdown" id="deadlineCountdown" aria-label="Осталось до дедлайна" aria-live="polite">
         <div class="time-unit"><strong id="daysLeft">00</strong><span>дней</span></div><span class="time-sep">:</span>
         <div class="time-unit"><strong id="hoursLeft">00</strong><span>часов</span></div><span class="time-sep">:</span>
@@ -766,45 +842,10 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
     </div>
     <div class="app-screen" data-screen="tasks" aria-labelledby="tasksHeading" hidden>
       <section class="card tasks-card" id="tasksSection" aria-labelledby="tasksHeading">
-        <div class="section-head"><h2 class="section-title" id="tasksHeading">Учебные задачи</h2><div class="task-head-actions"><span class="task-count" id="taskCount">0 задач</span></div></div>
+        <div class="section-head"><h2 class="section-title" id="tasksHeading">Учебные задачи</h2><div class="task-head-actions"><span class="task-count" id="taskCount">0 задач</span><button class="btn btn-primary" type="button" id="addTaskHere" aria-haspopup="dialog">Добавить</button></div></div>
         <div class="task-overview" id="taskOverview" hidden><div class="task-overview-copy"><span id="taskProgressText">0 выполнено · 0 в работе</span><span id="taskProgressPercent">0%</span></div><div class="task-progress-track" role="progressbar" aria-label="Выполнение задач" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="taskProgressFill"></span></div></div>
-        <form class="task-form" id="taskForm">
-          <label class="task-entry-field" for="taskInput"><span>Задача</span><textarea class="field task-entry" id="taskInput" maxlength="120" rows="1" placeholder="Например, решить упражнения 4–6" autocomplete="off" required></textarea></label>
-          <label class="task-subject" for="taskSubject"><span>Предмет</span>
-          <select class="field" id="taskSubject">
-            <optgroup label="Языки и литература">
-              <option>Русский язык</option><option>Литература</option>
-              <option>Английский язык</option><option>Немецкий язык</option><option>Французский язык</option><option>Китайский язык</option><option>Другой иностранный язык</option><option>Второй иностранный язык</option>
-            </optgroup>
-            <optgroup label="Математика и информатика">
-              <option selected>Математика</option><option>Алгебра</option><option>Геометрия</option><option>Вероятность и статистика</option><option>Информатика</option>
-            </optgroup>
-            <optgroup label="Общественные науки">
-              <option>История России</option><option>Всеобщая история</option>
-              <option>Обществознание</option><option>География</option><option>Основы духовно-нравственной культуры народов России (ОДНКНР)</option>
-              <option>Основы религиозных культур и светской этики (ОРКСЭ)</option>
-            </optgroup>
-            <optgroup label="Естественные науки">
-              <option>Биология</option><option>Физика</option><option>Химия</option><option>Астрономия</option><option>Экология</option>
-            </optgroup>
-            <optgroup label="Творчество и практика">
-              <option>Труд (технология)</option><option>Изобразительное искусство (ИЗО)</option><option>Музыка</option>
-              <option>Физическая культура</option><option>Основы безопасности и защиты Родины (ОБЗР)</option>
-            </optgroup>
-            <optgroup label="Проекты и дополнительные занятия">
-              <option>Индивидуальный проект</option><option>Экономика</option><option>Право</option>
-              <option>Финансовая грамотность</option><option>Мировая художественная культура (МХК)</option>
-              <option>Черчение</option><option>Кружок</option><option>Другое</option>
-            </optgroup>
-          </select></label>
-          <label class="task-priority" for="taskPriority"><span>Приоритет</span><select class="field" id="taskPriority"><option value="low">Низкий</option><option value="normal" selected>Обычный</option><option value="high">Высокий</option><option value="critical">Критический</option></select></label>
-          <div class="task-due-row"><label class="task-due-label" for="taskDueDate">Срок выполнения (необязательно)</label><div class="task-due-controls"><input id="taskDueDate" type="date"><button class="add-btn" type="submit" aria-label="Добавить задачу">+</button></div></div>
-          <details class="task-extra-options">
-            <summary>Дополнительные параметры</summary>
-            <div class="task-extra-fields"><label class="task-estimate-field" for="taskEstimate"><span>Оценка времени, минут</span><input class="field" id="taskEstimate" type="number" inputmode="numeric" min="1" max="1440" step="1" placeholder="Автоматически"></label><p class="task-estimate-hint">Если оставить поле пустым, дневной план возьмёт длительность твоей обычной учебной сессии. Все значения приблизительные.</p></div>
-          </details>
-        </form>
-        <label class="urgent-toggle"><input type="checkbox" id="urgentInput"> Отметить как срочную</label>
+        <details class="task-filter-toggle">
+          <summary class="btn">Фильтры и сортировка</summary>
         <div class="task-filters">
           <div class="period-filters" role="group" aria-label="Показать задания за период">
             <button class="period-filter active" type="button" data-task-period="all" aria-pressed="true">Все</button>
@@ -815,6 +856,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           <label class="filter-field" for="taskStatusFilter"><span>Статус</span><select class="field" id="taskStatusFilter"><option value="all">Любой статус</option><option value="open">В работе</option><option value="overdue">Просрочено</option><option value="done">Выполнено</option><option value="urgent">Срочно</option></select></label>
           <label class="filter-field" for="taskSort"><span>Сортировка</span><select class="field" id="taskSort"><option value="urgency">Сначала срочные</option><option value="deadline">Ближайший срок</option><option value="priority">Высокий приоритет</option><option value="created">Сначала новые</option></select></label>
         </div>
+        </details>
         <ul class="task-list" id="taskList"></ul>
         <dialog class="task-dialog" id="taskEditDialog">
           <form class="dialog-form" id="taskEditForm">
@@ -854,7 +896,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
             <button class="btn btn-primary" type="button" id="startPause">Старт</button>
             <button class="btn" type="button" id="resetTimer">Сброс</button>
           </div>
-          <div class="timer-note" id="timerNote">Один шаг за раз — у тебя получится.</div>
+          <div class="timer-note" id="timerNote">Настрой время и начни сессию.</div>
         </div>
       </section>
 
@@ -900,8 +942,13 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       </summary>
       <div class="assistant-content">
         <p id="assistantTip"></p><button class="btn btn-primary" type="button" id="assistantAction"></button>
+        <div class="assistant-quick" role="group" aria-label="Быстрые вопросы">
+          <button type="button" class="btn" data-question="plan" aria-pressed="false">Что делать сегодня?</button>
+          <button type="button" class="btn" data-question="deadline" aria-pressed="false">Успеваю к дедлайну?</button>
+          <button type="button" class="btn" data-question="time" aria-pressed="false">Сколько времени осталось?</button>
+        </div>
         <div class="assistant-query">
-          <label for="assistantQuestion">Спроси помощника</label>
+          <label for="assistantQuestion">Все вопросы</label>
           <select class="field" id="assistantQuestion">
             <option value="">Выбери вопрос</option><option value="plan">Что мне сегодня делать?</option>
             <option value="start">С чего лучше начать?</option><option value="deadline">Успеваю ли я к дедлайну?</option>
@@ -914,7 +961,11 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           </select>
         </div>
         <p id="assistantQuestionFull" hidden></p>
-        <details class="adaptive" id="adaptivePlan">
+
+        <div class="assistant-answer" hidden><p id="assistantAnswer" role="status"></p><button class="btn" type="button" id="assistantNext"></button></div>
+      </div>
+    </details>
+        <details class="adaptive card" id="adaptivePlan">
           <summary>Адаптивный план</summary>
           <div class="adaptive-values">
             <span>На сегодня<strong id="adaptiveMinutes"></strong></span>
@@ -925,9 +976,6 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           <button class="btn" type="button" id="applyAdaptive">Применить рекомендации</button>
           <p id="adaptiveStatus" role="status"></p>
         </details>
-        <div class="assistant-answer" hidden><p id="assistantAnswer" role="status"></p><button class="btn" type="button" id="assistantNext"></button></div>
-      </div>
-    </details>
     </div>
     <div class="app-screen" data-screen="settings" aria-labelledby="settingsHeading" hidden>
       <section class="card settings-card" aria-labelledby="settingsHeading">
@@ -942,6 +990,46 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         <button class="export-btn" id="exportTasks" type="button">Экспорт</button>
       </section>
     </div>
+      <dialog class="task-dialog task-create-dialog" id="taskCreateDialog" aria-labelledby="taskCreateTitle">
+        <div class="dialog-head"><h2 id="taskCreateTitle">Новая задача</h2><button class="delete-btn" id="closeTaskCreate" type="button" aria-label="Закрыть">×</button></div>
+        <form class="task-form" id="taskForm">
+          <label class="task-entry-field" for="taskInput"><span>Задача</span><textarea class="field task-entry" id="taskInput" maxlength="120" rows="1" placeholder="Например, решить упражнения 4–6" autocomplete="off" autofocus required></textarea></label>
+          <label class="task-subject" for="taskSubject"><span>Предмет</span>
+          <select class="field" id="taskSubject">
+            <optgroup label="Языки и литература">
+              <option>Русский язык</option><option>Литература</option>
+              <option>Английский язык</option><option>Немецкий язык</option><option>Французский язык</option><option>Китайский язык</option><option>Другой иностранный язык</option><option>Второй иностранный язык</option>
+            </optgroup>
+            <optgroup label="Математика и информатика">
+              <option selected>Математика</option><option>Алгебра</option><option>Геометрия</option><option>Вероятность и статистика</option><option>Информатика</option>
+            </optgroup>
+            <optgroup label="Общественные науки">
+              <option>История России</option><option>Всеобщая история</option>
+              <option>Обществознание</option><option>География</option><option>Основы духовно-нравственной культуры народов России (ОДНКНР)</option>
+              <option>Основы религиозных культур и светской этики (ОРКСЭ)</option>
+            </optgroup>
+            <optgroup label="Естественные науки">
+              <option>Биология</option><option>Физика</option><option>Химия</option><option>Астрономия</option><option>Экология</option>
+            </optgroup>
+            <optgroup label="Творчество и практика">
+              <option>Труд (технология)</option><option>Изобразительное искусство (ИЗО)</option><option>Музыка</option>
+              <option>Физическая культура</option><option>Основы безопасности и защиты Родины (ОБЗР)</option>
+            </optgroup>
+            <optgroup label="Проекты и дополнительные занятия">
+              <option>Индивидуальный проект</option><option>Экономика</option><option>Право</option>
+              <option>Финансовая грамотность</option><option>Мировая художественная культура (МХК)</option>
+              <option>Черчение</option><option>Кружок</option><option>Другое</option>
+            </optgroup>
+          </select></label>
+          <label class="task-priority" for="taskPriority"><span>Приоритет</span><select class="field" id="taskPriority"><option value="low">Низкий</option><option value="normal" selected>Обычный</option><option value="high">Высокий</option><option value="critical">Критический</option></select></label>
+          <div class="task-due-row"><label class="task-due-label" for="taskDueDate">Срок выполнения (необязательно)</label><div class="task-due-controls"><input id="taskDueDate" type="date"><button class="add-btn" type="submit" aria-label="Добавить задачу">+</button></div></div>
+          <details class="task-extra-options">
+            <summary>Дополнительные параметры</summary>
+            <div class="task-extra-fields"><label class="task-estimate-field" for="taskEstimate"><span>Оценка времени, минут</span><input class="field" id="taskEstimate" type="number" inputmode="numeric" min="1" max="1440" step="1" placeholder="Автоматически"></label><p class="task-estimate-hint">Если оставить поле пустым, дневной план возьмёт длительность твоей обычной учебной сессии. Все значения приблизительные.</p></div>
+          </details>
+        <label class="urgent-toggle"><input type="checkbox" id="urgentInput"> Отметить как срочную</label>
+        </form>
+      </dialog>
       <dialog class="task-dialog" id="completionDialog">
         <div class="dialog-form">
           <div class="dialog-head"><h3 id="completionTitle">Сессия завершена</h3></div>
@@ -1122,6 +1210,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       function showScreen(route, push = true) {
         const screen = screens.find(item => item.dataset.screen === route) || screens[0];
         if (screen.dataset.screen === currentScreen) return;
+        if ($('#taskCreateDialog').open) $('#taskCreateDialog').close();
         currentScreen = screen.dataset.screen;
         screens.forEach(item => { item.hidden = item !== screen; });
         routeLinks.forEach(link => {
@@ -1153,7 +1242,15 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       }));
       window.addEventListener('popstate', showLocation);
       window.addEventListener('hashchange', showLocation);
-      $('#quickTask').addEventListener('click', () => reveal($('#taskInput'), true));
+      function openTaskCreate() {
+        showScreen('tasks');
+        const dialog = $('#taskCreateDialog');
+        if (!dialog.open) dialog.showModal();
+        resizeTaskInput();
+      }
+      $('#quickTask').addEventListener('click', openTaskCreate);
+      $('#addTaskHere').addEventListener('click', openTaskCreate);
+      $('#closeTaskCreate').addEventListener('click', () => $('#taskCreateDialog').close());
       showLocation();
       eventName.addEventListener('blur', () => transact(() => { eventName.value = state.eventName; updateCountdown(); }));
       onWrite(eventName, 'input', (_, {value}) => { state.eventName = value; persist(); updateCountdown(); renderAssistant(); });
@@ -1166,12 +1263,15 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
 
       function updateCountdown() {
         const hasDeadline = !!(eventName.value.trim() && eventDate.value);
-        $('#deadlineCountdown').hidden = !hasDeadline;
+        const date = new Date(`${eventDate.value}T23:59:59`);
+        const now = Date.now();
+        const expired = hasDeadline && date.getTime() < now;
+        $('#deadlinePast').hidden = !expired;
+        $('#deadlineCountdown').hidden = !hasDeadline || expired;
         $('#deadlineEmpty').hidden = hasDeadline;
         $('#deadlineHeading').textContent = hasDeadline ? 'Твой главный дедлайн' : 'Добавь важную дату';
-        if (!hasDeadline) return;
-        const date = new Date(`${eventDate.value}T23:59:59`);
-        const remaining = Math.max(0, date.getTime() - Date.now());
+        if (!hasDeadline || expired) return;
+        const remaining = Math.max(0, date.getTime() - now);
         const seconds = Math.floor(remaining / 1000);
         $('#daysLeft').textContent = String(Math.floor(seconds / 86400)).padStart(2,'0');
         $('#hoursLeft').textContent = String(Math.floor(seconds % 86400 / 3600)).padStart(2,'0');
@@ -1711,7 +1811,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
               case 'tasks': scroll('#tasksHeading'); break;
               case 'analytics': scroll('#analyticsHeading'); break;
               case 'deadline': reveal(eventName.value.trim() ? eventDate : eventName, true); break;
-              case 'add': reveal($('#taskInput'), true); break;
+              case 'add': openTaskCreate(); break;
               case 'rebuild': $('#rebuildDailyPlan').click(); scroll('#dailyPlanHeading'); break;
               case 'plan': transact(startDailyPlan, true); break;
               default: transact(() => {
@@ -1723,12 +1823,18 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         };
         show(assistantAdvice(context), '#assistantTip','#assistantAction');
         const question = $('#assistantQuestion').value;
+        document.querySelectorAll('[data-question]').forEach(button =>
+          button.setAttribute('aria-pressed',String(button.dataset.question === question)));
         $('#assistantQuestionFull').hidden = !question;
         $('#assistantQuestionFull').textContent = question ? $('#assistantQuestion').selectedOptions[0].textContent : '';
         $('.assistant-answer').hidden = !question;
         if (question) show(assistantAdvice(context,question),'#assistantAnswer','#assistantNext');
       }
       $('#assistantQuestion').addEventListener('change',renderAssistant);
+      document.querySelectorAll('[data-question]').forEach(button => button.addEventListener('click', () => {
+        $('#assistantQuestion').value = button.dataset.question;
+        renderAssistant();
+      }));
       function getSmartFocusReason(recommendation, hasOtherTasks) {
         const { category, priority, urgent, dueDate } = recommendation;
         if (category === 0) return 'Срок выполнения этой задачи уже истёк.';
@@ -1853,7 +1959,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         smartFocusTaskId = null; persist();
         if (JSON.stringify(newTaskDraft()) === JSON.stringify(draft)) {
           taskInput.value = ''; resizeTaskInput(); $('#taskDueDate').value = ''; $('#taskPriority').value = 'normal';
-          $('#taskEstimate').value = ''; $('#urgentInput').checked = false; taskInput.focus();
+          $('#taskEstimate').value = ''; $('#urgentInput').checked = false; $('#taskCreateDialog').close();
         }
         renderTasks();
       }, false, newTaskDraft);
@@ -2054,12 +2160,12 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         startPause.textContent = 'Пауза'; setDurationInputsDisabled(true); $('#timerNote').textContent = mode === 'study' ? 'Ты справишься. Просто продолжай.' : 'Небольшая передышка — часть работы.';
         interval = setInterval(updateRunningTimer, 250);
       }, true);
-      onWrite($('#resetTimer'), 'click', () => { clearInterval(interval); interval = null; endsAt = null; activeStudyDuration = null; remaining = state.timerDurations[mode] * 60; saveTimer(false); startPause.textContent = 'Старт'; setDurationInputsDisabled(false); $('#timerNote').textContent = 'Один шаг за раз — у тебя получится.'; paintTimer(); }, true);
+      onWrite($('#resetTimer'), 'click', () => { clearInterval(interval); interval = null; endsAt = null; activeStudyDuration = null; remaining = state.timerDurations[mode] * 60; saveTimer(false); startPause.textContent = 'Старт'; setDurationInputsDisabled(false); $('#timerNote').textContent = 'Настрой время и начни сессию.'; paintTimer(); }, true);
       document.querySelectorAll('.mode-btn').forEach(button => onWrite(button, 'click', () => {
         clearInterval(interval); interval = null; endsAt = null; activeStudyDuration = null; mode = button.dataset.mode; remaining = state.timerDurations[mode] * 60; setDurationInputsDisabled(false);
         saveTimer(false);
         syncTimerMode();
-        startPause.textContent = 'Старт'; $('#timerCaption').textContent = mode === 'study' ? 'Время учиться' : 'Время выдохнуть'; $('#timerNote').textContent = 'Один шаг за раз — у тебя получится.'; paintTimer();
+        startPause.textContent = 'Старт'; $('#timerCaption').textContent = mode === 'study' ? 'Время учиться' : 'Время выдохнуть'; $('#timerNote').textContent = 'Настрой время и начни сессию.'; paintTimer();
       }, true));
       $('#completionClose').addEventListener('click', () => $('#completionDialog').close());
       onWrite($('#completionNext'), 'click', () => {
@@ -2087,7 +2193,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         setDurationInputsDisabled(!!endsAt);
         startPause.textContent = endsAt ? 'Пауза' : state.timerPaused && remaining > 0 ? 'Продолжить' : 'Старт';
         $('#timerNote').textContent = endsAt ? (mode === 'study' ? 'Ты справишься. Просто продолжай.' : 'Небольшая передышка — часть работы.')
-          : state.timerPaused ? 'Пауза — нажми, когда будешь готов(а).' : 'Один шаг за раз — у тебя получится.';
+          : state.timerPaused ? 'Пауза — нажми, когда будешь готов(а).' : 'Настрой время и начни сессию.';
         $('#sessionCount').textContent = state.sessionDay === todayKey() ? state.sessions || 0 : 0;
         if (endsAt) interval = setInterval(updateRunningTimer, 250);
         paintTimer();

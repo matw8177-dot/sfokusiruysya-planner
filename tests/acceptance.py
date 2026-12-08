@@ -56,8 +56,21 @@ async def open_screen(page, route):
         await link.click()
 
 
+async def open_task_form(page):
+    dialog = page.locator("#taskCreateDialog")
+    if await dialog.count() and not await dialog.is_visible():
+        await page.locator("#quickTask").click()
+
+
+async def close_task_form(page):
+    dialog = page.locator("#taskCreateDialog")
+    if await dialog.count() and await dialog.is_visible():
+        await page.locator("#closeTaskCreate").click()
+
+
 async def add(page, title):
     await open_screen(page, "tasks")
+    await open_task_form(page)
     await page.locator("#taskInput").fill(title)
     await page.locator("#taskForm").evaluate("(form) => form.requestSubmit()")
 
@@ -162,14 +175,18 @@ async def single_session(a, b):
 
 async def shared_settings(a, b):
     await open_screen(b, "tasks")
+    await open_task_form(b)
     await b.locator("#taskInput").fill("Несохранённый ввод")
+    await close_task_form(b)
     await a.locator("#dailyTimePreset").select_option("30")
     await open_screen(b, "home")
     await expect(b.locator("#dailyTimePreset")).to_have_value("30")
     await asyncio.gather(open_screen(a, "tasks"), open_screen(b, "tasks"))
     await row(a, "Задача 1").locator(".check").check()
     await expect(row(b, "Задача 1").locator(".check")).to_be_checked()
+    await open_task_form(b)
     await expect(b.locator("#taskInput")).to_have_value("Несохранённый ввод")
+    await close_task_form(b)
     await open_screen(b, "home")
     await b.locator("#rebuildDailyPlan").click()
     await expect(a.locator("#dailyPlanContent")).to_contain_text("30 мин")
