@@ -24,22 +24,39 @@
   --glass-dark:#080f2b;
   --glass-rim:#c8e8ffa0;
   --glass-ambient:
-    radial-gradient(ellipse at -17% 36%,#197cb379,transparent 46%),
-    radial-gradient(ellipse at 115% 3%,#51479b8a,transparent 53%),
-    linear-gradient(133deg,transparent 56%,#4363c023 65%,transparent 73%),
-    radial-gradient(ellipse at 76% 93%,#3b36996b,transparent 45%),
-    linear-gradient(153deg,#0e254a,#07162e 52%,#0d1d49);
+    radial-gradient(ellipse at -17% 23%,#3bceee75,transparent 37%),
+    radial-gradient(ellipse at 114% 7%,#ab73f476,transparent 47%),
+    radial-gradient(ellipse at 86% 37%,#405fbe55,transparent 52%),
+    radial-gradient(ellipse at -12% 101%,#6751db79,transparent 48%),
+    linear-gradient(147deg,transparent 54%,#17457f30 61%,#2480ec67 66%,#405aca3d 71%,transparent 79%),
+    linear-gradient(167deg,#101d3c,#07152f 56%,#0b1940);
   --glass-surface:
-    radial-gradient(ellipse at 100% 110%,#906be94d,transparent 57%),
-    radial-gradient(ellipse at 0% 0%,#65bcff4a,transparent 64%),
-    linear-gradient(146deg,#325481bd,#102449d9 59%,#252b5cbf);
+    radial-gradient(ellipse at 23% -9%,#d1efff73,transparent 24%),
+    radial-gradient(ellipse at 0% 12%,#64cdff63,transparent 45%),
+    radial-gradient(ellipse at 98% 111%,#c486f265,transparent 49%),
+    radial-gradient(ellipse at 69% 119%,#6591f858,transparent 52%),
+    linear-gradient(148deg,#234a80ac,#0b1c42c7 45%,#202657a3);
   --glass-pill:
-    radial-gradient(ellipse at 1% 0%,#d1eaff50,transparent 58%),
-    linear-gradient(170deg,#7693cc55,#1a30518a 61%,#7693cc46);
-  --glass-edge:inset 0 1px 1px #e6f4ff57,inset 2px 0 9px #65c7ff25,inset -2px -2px 10px #cba7ff29,0 6px 16px #020b204a;
+    radial-gradient(ellipse at 19% -29%,#e0f6ff8c,transparent 62%),
+    radial-gradient(ellipse at 93% 128%,#c197ff69,transparent 59%),
+    linear-gradient(163deg,#466ca4a1,#182c55a6 54%,#3c4f7d93);
+  --glass-edge:
+    inset 0 1px 0 #f1f8ff66,inset 1px 0 3px #8adfff5e,
+    inset -1px -1px 2px #dbb2ff59,inset 0 -7px 15px #8ab6fb23,
+    0 6px 16px #020b2069;
   --glass-action:
-    radial-gradient(ellipse at 12% 2%,#efffff99,transparent 56%),
-    linear-gradient(148deg,var(--accent),color-mix(in srgb,var(--accent) 37%,#c7a2ff));
+    radial-gradient(ellipse at 27% -17%,#fffdef 1%,#ecfbff80 30%,transparent 55%),
+    radial-gradient(ellipse at 96% 109%,#f0a8ffad,transparent 51%),
+    radial-gradient(ellipse at 0% 102%,#71ffedbb,transparent 56%),
+    linear-gradient(157deg,var(--accent),color-mix(in srgb,var(--accent) 38%,#8c8ffa) 70%,#d0a6ff);
+  --glass-action-edge:
+    inset 0 1px 1px #fff,inset 1px 0 3px #d4fffcdd,
+    inset 0 -2px 6px #d592ff9e,0 0 15px color-mix(in srgb,var(--accent) 35%,transparent);
+  --glass-nav-active:
+    radial-gradient(ellipse at 12% -28%,#d1fcffce,transparent 48%),
+    radial-gradient(ellipse at 21% 129%,color-mix(in srgb,var(--accent) 74%,#318ff5),transparent 51%),
+    radial-gradient(ellipse at 99% 111%,#ca89ffbe,transparent 48%),
+    linear-gradient(153deg,color-mix(in srgb,var(--accent) 43%,#214689),#293b82 48%,#594bba);
   --design-shadow:var(--glass-edge);
 }
 
@@ -67,19 +84,34 @@
   --glass-rim:#fff;
   --glass-dark:#183960;
   --glass-ambient:
-    radial-gradient(ellipse at 0% 22%,#a7dfffbc,transparent 47%),
-    radial-gradient(ellipse at 100% 7%,#cbbbf8b8,transparent 46%),
+    radial-gradient(ellipse at -7% 26%,#6edcffb0,transparent 49%),
+    radial-gradient(ellipse at 107% 8%,#bb9af8a8,transparent 45%),
+    radial-gradient(ellipse at 78% 104%,#d9b8f692,transparent 41%),
+    linear-gradient(145deg,transparent 54%,#96c1f182 66%,transparent 78%),
     linear-gradient(155deg,#f3f9ff,#e1eafd 54%,#ece9fb);
   --glass-surface:
-    radial-gradient(ellipse at 100% 105%,#bdb3f668,transparent 63%),
-    radial-gradient(ellipse at -5% -5%,#8cddff67,transparent 58%),
-    linear-gradient(132deg,#fff,#edf5ffd9 58%,#e0e8f7);
-  --glass-pill:linear-gradient(160deg,#fff,#d5e4fa 75%,#eaf3ff);
-  --glass-edge:inset 0 1px 1px #fff,inset 0 -3px 8px #fff9,0 4px 13px #405d9426;
-  --glass-action:linear-gradient(135deg,var(--accent-hover),color-mix(in srgb,var(--accent) 78%,#493186));
+    radial-gradient(ellipse at 24% -5%,#fff,transparent 37%),
+    radial-gradient(ellipse at -8% 2%,#9ee3fc9c,transparent 54%),
+    radial-gradient(ellipse at 102% 113%,#b0a1f478,transparent 59%),
+    linear-gradient(140deg,#f6fcffc7,#eaf3fbd9 53%,#dbe6f5bd);
+  --glass-pill:
+    radial-gradient(ellipse at 22% -11%,#fff,transparent 58%),
+    radial-gradient(ellipse at 97% 120%,#c6b0f660,transparent 57%),
+    linear-gradient(160deg,#eff8ffc9,#d4e4fac7 75%,#ecf6ffdf);
+  --glass-edge:
+    inset 0 1px 1px #fff,inset 1px 0 2px #bdefffbc,
+    inset -1px -1px 3px #f4e3ffde,0 4px 13px #405d9426;
+  --glass-action:
+    radial-gradient(ellipse at 6% -29%,#92edff79,transparent 65%),
+    radial-gradient(ellipse at 104% 112%,#dcafff65,transparent 53%),
+    linear-gradient(146deg,var(--accent-hover),color-mix(in srgb,var(--accent) 73%,#38226b));
+  --glass-action-edge:
+    inset 0 1px 1px #d7efff, inset 0 -1px 3px #e0b0ff7d,
+    0 2px 9px color-mix(in srgb,var(--accent) 34%,transparent);
+  --glass-nav-active:var(--glass-action);
 }
 
-/* Cards use opaque-enough base colors for readable text, with specular gradients above. */
+/* Specular edges sit above translucent, low-luminance card interiors. */
 :root[data-design="glass"] body { background-image:var(--glass-ambient); }
 :root[data-design="glass"] .brand-mark {
   background:var(--glass-pill); color:var(--accent-ink); border-color:var(--glass-rim); box-shadow:var(--glass-edge);
@@ -101,7 +133,7 @@
 }
 :root[data-design="glass"] :is(.btn-primary,.mode-btn.active,.period-filter.active,.analytics-periods [aria-pressed=true],.assistant-quick .btn[aria-pressed=true]) {
   color:var(--on-accent); background-color:var(--accent); background-image:var(--glass-action); border-color:var(--glass-rim);
-  box-shadow:var(--glass-edge),0 0 13px color-mix(in srgb,var(--accent) 30%,transparent);
+  box-shadow:var(--glass-action-edge);
 }
 :root[data-design="glass"] :is(.btn,.mode-btn,.history-btn):hover { border-color:var(--accent); }
 :root[data-design="glass"] :is(.task-dialog,.nav-dock .app-nav) {
@@ -114,7 +146,8 @@
 :root[data-design="glass"] .task-create-dialog[open] { border-radius:var(--radius-lg); }
 :root[data-design="glass"] .app-nav .nav-link { border-radius:999px; color:var(--text-secondary); }
 :root[data-design="glass"] .app-nav .nav-link.active {
-  color:var(--on-accent); background:var(--glass-action); box-shadow:var(--glass-edge),0 0 13px #5fbcff86;
+  color:#f5f9ff; background:var(--glass-nav-active);
+  box-shadow:var(--glass-action-edge),0 0 9px #8a9bff8a;
 }
 :root[data-design="glass"] .app-nav .nav-link.active svg { filter:drop-shadow(0 0 4px #effaff76); }
 
@@ -136,7 +169,7 @@
 :root[data-design="glass"] #todaySummary { font-size:12px; }
 :root[data-design="glass"] .deadline {
   border-color:var(--glass-rim);
-  box-shadow:var(--glass-edge),inset 0 0 15px #71cfff3e,0 4px 20px #317bcb47;
+  box-shadow:var(--glass-edge),inset 3px 1px 10px #78e2ff51,inset -2px -1px 11px #d484f64f,0 4px 20px #317bcb47;
 }
 :root[data-design="glass"] .deadline::before { content:none; }
 :root[data-design="glass"] .glass-deadline-art { inset:auto 0 0 auto; width:min(73%,425px); height:86%; mask-image:linear-gradient(180deg,transparent 0%,#000 29%); }
@@ -153,7 +186,7 @@
 :root[data-design="glass"] .lime-metric strong { min-width:0; overflow-wrap:anywhere; font-size:clamp(15px,4.4vw,20px); }
 :root[data-design="glass"] .lime-metric small { color:var(--text-secondary); font-size:11px; }
 :root[data-design="glass"] .smart-focus-card {
-  background:radial-gradient(ellipse at 102% 110%,#4fdfff64,transparent 55%),var(--glass-surface);
+  background:radial-gradient(ellipse at 102% 116%,#4fdfff61,transparent 46%),var(--glass-surface);
 }
 :root[data-design="glass"] .smart-focus-heading { font-size:15px; }
 :root[data-design="glass"] .app-screen .daily-plan { background:none; box-shadow:none; border-color:transparent; padding-inline:0; }
@@ -210,22 +243,27 @@
 :root[data-design="glass"] .focus-card .clock {
   width:min(284px,80vw); isolation:isolate;
   background:
-    conic-gradient(transparent var(--progress,100%),#142749bd 0),
-    conic-gradient(from 224deg,#c59cff,#4dcfff 16%,#c6fbff 26%,#478ee4 39%,#ecbaff 58%,#b580ff 66%,#e5e9ff 76%,#51d8ff 88%,#c59cff);
-  box-shadow:0 0 1px 1px #deeaffb5,0 0 22px #5acaff55,0 4px 36px #751fee36;
+    conic-gradient(transparent var(--progress,100%),#102545d9 0),
+    conic-gradient(from 224deg,#b77cff,#60edff 10%,#eaffff 20%,#427ecd 31%,#bbe9ff 40%,#ebc8ff 50%,#a16afa 58%,#f8dcff 66%,#564caa 74%,#78efff 84%,#d0f9ff 95%,#b77cff);
+  box-shadow:0 0 1px 1px #e1f4ffce,-6px 0 21px #3cd9ff65,7px 1px 23px #9b64ff5d,0 8px 26px #6159d057;
 }
 :root[data-design="glass"] .clock::before {
   z-index:0; inset:6px; border:1px solid #e8f4ff88;
   background:
-    radial-gradient(ellipse at 9% 12%,#69d1ff57,transparent 39%),
-    radial-gradient(ellipse at 95% 17%,#d591ff59,transparent 37%),
-    radial-gradient(ellipse at 50% 113%,#476ce281,transparent 59%),
-    linear-gradient(147deg,#123661,var(--glass-dark) 58%,#143466);
-  box-shadow:inset 3px 3px 9px #bdefff95,inset -3px 2px 10px #e3b2ff86,inset 0 -5px 13px #6ddfff69,0 0 7px #c6e8ff66;
+    radial-gradient(ellipse at 17% 6%,#baf6ff81,transparent 28%),
+    radial-gradient(ellipse at 2% 28%,#2cbcf894,transparent 39%),
+    radial-gradient(ellipse at 96% 15%,#f4b7ff82,transparent 39%),
+    radial-gradient(ellipse at 83% 106%,#36d5f596,transparent 47%),
+    radial-gradient(ellipse at 7% 102%,#895cfb81,transparent 42%),
+    linear-gradient(147deg,#102f5e,var(--glass-dark) 56%,#174175);
+  box-shadow:inset 3px 3px 9px #dcfcffb9,inset -3px 2px 10px #edb7ffa1,inset 0 -5px 13px #7ceaff91,0 0 7px #c6e8ff66;
 }
 :root[data-design="glass"] .clock::after {
   content:""; position:absolute; inset:2px; border-radius:50%; pointer-events:none;
-  box-shadow:inset 2px 0 2px #eaffffdb,inset -1px 1px 2px #f4d0ffc4,inset 0 -1px 2px #acf2ffbd;
+  box-shadow:inset 2px 0 2px #efffffe9,inset -1px 1px 2px #f4d0ffc4,inset 0 -1px 2px #acf2ffbd;
+  background:
+    radial-gradient(ellipse at 11% 22%,#e8ffff6b,transparent 13%),
+    radial-gradient(ellipse at 83% 9%,#ffddff70,transparent 13%);
 }
 :root[data-design="glass"] .glass-orbit {
   display:block; position:absolute; z-index:0; inset:7px; border-radius:50%; overflow:hidden; pointer-events:none;
@@ -241,10 +279,11 @@
 :root[data-design="glass"] #startPause {
   width:75px; height:75px; min-width:0; border-radius:50%; font-size:11px;
   background:
-    radial-gradient(ellipse at 25% 7%,#e4faff9e,transparent 40%),
-    radial-gradient(ellipse at 86% 100%,#e0a9ff 9%,transparent 55%),
-    linear-gradient(158deg,color-mix(in srgb,var(--accent) 37%,#a7f2ff),#a997f5 77%);
-  color:#07162e; box-shadow:var(--glass-edge),0 0 18px #9568ff6b;
+    radial-gradient(ellipse at 23% 2%,#f6ffffe5,transparent 42%),
+    radial-gradient(ellipse at 85% 103%,#f4b4ff 9%,transparent 60%),
+    radial-gradient(ellipse at 0% 78%,#56efffc4,transparent 53%),
+    linear-gradient(150deg,color-mix(in srgb,var(--accent) 37%,#a7f2ff),#7196f8 56%,#ad76f3);
+  color:#07162e; box-shadow:var(--glass-action-edge),0 0 19px #9670ff91;
 }
 :root[data-design="glass"] #startPause::before,:root[data-design="glass"] #resetTimer::before {
   justify-self:center; font-size:18px; line-height:1.1; color:currentColor;
@@ -289,12 +328,13 @@
 :root[data-design="glass"] .assistant-mark { background:var(--glass-pill); box-shadow:var(--glass-edge); }
 :root[data-design="glass"] .assistant-feature {
   display:block; min-height:135px; padding:var(--compact-pad); border-color:var(--glass-rim);
-  box-shadow:var(--glass-edge),inset 0 0 20px #a884ff44;
+  box-shadow:var(--glass-edge),inset 3px 0 14px #61cfff36,inset -3px -1px 16px #a884ff55;
 }
 :root[data-design="glass"] :is(.glass-assistant-heading,.glass-quick-heading) { display:block; margin:0 0 7px; color:var(--text); }
 :root[data-design="glass"] .glass-assistant-heading { max-width:15ch; font-size:clamp(19px,5vw,24px); letter-spacing:-.04em; }
 :root[data-design="glass"] .glass-quick-heading { margin-top:14px; font-size:14px; }
 :root[data-design="glass"] .assistant-feature p { color:var(--text); max-width:42ch; }
+:root[data-theme="dark"][data-design="glass"] .assistant-feature p { text-shadow:0 1px 4px #07162e; }
 :root[data-design="glass"] .glass-assistant-art { inset:0 0 auto auto; width:min(66%,360px); height:56%; opacity:.82; }
 :root[data-design="glass"] .glass-assistant-fold { inset:auto 0 0 auto; width:min(58%,260px); height:42%; mask-image:linear-gradient(180deg,transparent,#000 58%); }
 :root[data-design="glass"] .assistant-quick { display:grid; grid-template-columns:minmax(0,1fr); margin-top:0; }
