@@ -894,6 +894,42 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
   :root[data-design]:not([data-design="premium"]) .app-nav { border-radius:0; }
   :root[data-design]:not([data-design="premium"]) .task-create-dialog { border-radius:var(--radius-lg) var(--radius-lg) 0 0; }
 }
+
+/* Personal settings override density and card shape without changing the layout or touch minimums. */
+:root[data-density="compact"] { --compact-gap:8px; --compact-pad:clamp(12px,1.8vw,18px); }
+:root[data-density="spacious"] { --compact-gap:18px; --compact-pad:clamp(17px,3vw,30px); --compact-control:48px; }
+:root[data-card-shape="sharp"] { --personal-radius:5px; }
+:root[data-card-shape="medium"] { --personal-radius:15px; }
+:root[data-card-shape="soft"] { --personal-radius:26px; }
+:root[data-card-shape] .app-screen :is(.card,.deadline,.daily-plan,.smart-focus-card,.daily-plan-item,.analytics-stat) {
+  border-radius:var(--personal-radius,var(--radius-lg));
+}
+:root[data-motion="off"],:root[data-motion="off"] *, :root[data-motion="off"] *::before,:root[data-motion="off"] *::after {
+  animation:none !important; transition:none !important; scroll-behavior:auto !important;
+}
+.custom-group { margin:var(--compact-gap) 0; border-top:1px solid var(--line); }
+.custom-group > summary,.home-extra > summary { cursor:pointer; padding:10px 0; min-height:44px; font-size:14px; font-weight:650; }
+.custom-controls { display:grid; gap:8px; margin-bottom:var(--compact-gap); }
+.custom-controls label { display:grid; gap:4px; font-size:12px; color:var(--text-secondary); }
+.custom-controls :is(select,input[type=color]) { width:100%; min-height:44px; font-size:16px; }
+.custom-controls .custom-check { display:flex; align-items:center; gap:8px; min-height:44px; }
+.custom-check input { accent-color:var(--accent); width:17px; height:17px; flex:none; }
+.custom-preview { margin:var(--compact-gap) 0; }
+.custom-preview figcaption { margin:0 0 6px; color:var(--text-secondary); font-size:12px; }
+.preview-panel { padding:var(--compact-pad); border-radius:var(--personal-radius,var(--radius-lg)); border:1px solid var(--line); background:var(--surface-raised); }
+.preview-panel p { margin:4px 0 var(--compact-gap); color:var(--text-secondary); font-size:12px; }
+.preview-panel .btn { display:inline-grid; place-items:center; min-height:var(--compact-control); }
+.home-order { display:grid; gap:4px; margin:0; padding:0; list-style:none; }
+.home-order li { display:grid; grid-template-columns:minmax(0,1fr) 44px 44px; align-items:center; gap:4px; }
+.home-order .btn { width:44px; height:44px; padding:0; }
+.home-order small { display:block; font-size:11px; }
+.home-extra { margin:var(--compact-gap) 0; padding:0 var(--compact-pad); }
+.home-extra[open] { padding-bottom:var(--compact-pad); }
+.home-extra > [data-home-block] { margin-bottom:0; }
+.home-empty { padding:var(--compact-pad); }
+.home-empty p { margin:0 0 8px; }
+.home-empty a { display:inline-flex; align-items:center; text-decoration:none; }
+.appearance-settings > .btn { min-height:var(--compact-control); }
 </style>
 </head>
 <body>
@@ -918,12 +954,13 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         <a class="nav-link" href="#assistant" data-route="assistant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z"/></svg><span>Помощник</span></a>
       </nav>
     </div>
-    <div class="app-screen" data-screen="home" aria-labelledby="greetingLabel">
-    <div class="page-intro">
+    <div class="app-screen" data-screen="home" aria-label="Главная">
+    <div id="homeBlocks">
+    <div class="page-intro" data-home-block="summary">
       <div class="intro-copy"><div class="eyebrow" id="todayLabel"></div><h1 id="greetingLabel">Добро пожаловать</h1><p id="todaySummary">Выбери важное и двигайся в своём темпе.</p></div>
     </div>
 
-    <section class="deadline" aria-labelledby="deadlineHeading">
+    <section class="deadline" data-home-block="deadline" aria-labelledby="deadlineHeading">
       <div>
         <div class="deadline-head"><span class="live-dot" aria-hidden="true"></span><span class="eyebrow" id="deadlineHeading">Твой главный дедлайн</span></div>
         <label class="sr-only" for="eventName">Название события</label>
@@ -943,12 +980,12 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       </div>
     </section>
 
-    <section class="smart-focus-card" aria-labelledby="smartFocusHeading">
+    <section class="smart-focus-card" data-home-block="recommend" aria-labelledby="smartFocusHeading">
       <h2 class="smart-focus-heading" id="smartFocusHeading"><span class="live-dot" aria-hidden="true"></span>На чём сфокусироваться сейчас?</h2>
       <div class="smart-focus-content" id="smartFocusContent" aria-live="polite"></div>
     </section>
 
-    <section class="daily-plan" aria-labelledby="dailyPlanHeading">
+    <section class="daily-plan" data-home-block="plan" aria-labelledby="dailyPlanHeading">
       <div class="daily-plan-head">
         <h2 class="daily-plan-title" id="dailyPlanHeading">Твой план на сегодня</h2>
         <div class="daily-plan-actions"><button class="btn" id="rebuildDailyPlan" type="button">Пересоставить план</button></div>
@@ -960,6 +997,11 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       <div id="dailyPlanContent" aria-live="polite"></div>
     </section>
 
+    </div>
+    <div class="card home-empty" id="homeEmpty" hidden>
+      <p>Все блоки главной скрыты.</p>
+      <a class="btn" href="#settings" data-route="settings">Настроить главную</a>
+    </div>
     </div>
     <div class="app-screen" data-screen="tasks" aria-labelledby="tasksHeading" hidden>
       <section class="card tasks-card" id="tasksSection" aria-labelledby="tasksHeading">
@@ -993,6 +1035,8 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         </dialog>
         <div class="footnote"><span>✦</span> <span id="saveStatus">Данные хранятся на устройстве</span> · Маленький прогресс — тоже прогресс</div>
       </section>
+      <details class="card home-extra" data-home-extra="deadline" hidden><summary>Главный дедлайн</summary></details>
+      <details class="card home-extra" data-home-extra="plan" hidden><summary>Дневной план</summary></details>
     </div>
     <div class="app-screen" data-screen="focus" aria-labelledby="timerHeading" hidden>
       <section class="card focus-card" id="focusSection" aria-labelledby="timerHeading">
@@ -1053,6 +1097,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           <div class="dialog-actions"><button class="btn" id="closeHistoryDone" type="button">Готово</button></div>
         </div>
       </dialog>
+      <details class="card home-extra" data-home-extra="summary" hidden><summary>Сводка дня</summary></details>
     </div>
     <div class="app-screen" data-screen="assistant" aria-labelledby="assistantScreenHeading" hidden>
       <h1 class="sr-only" id="assistantScreenHeading">Помощник</h1>
@@ -1097,6 +1142,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           <button class="btn" type="button" id="applyAdaptive">Применить рекомендации</button>
           <p id="adaptiveStatus" role="status"></p>
         </details>
+      <details class="card home-extra" data-home-extra="recommend" hidden><summary>Рекомендация</summary></details>
     </div>
     <div class="app-screen" data-screen="settings" aria-labelledby="settingsHeading" hidden>
       <section class="card settings-card" aria-labelledby="settingsHeading">
@@ -1161,6 +1207,51 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
               </label>
             </div>
           </div></fieldset>
+          <details class="custom-group">
+            <summary>Цвет, плотность и анимации</summary>
+            <div class="custom-controls">
+              <label for="personalAccent">Акцент<select class="field" id="personalAccent" data-personal="accent"><option value="" data-color="">Акцент стиля</option><option value="emerald" data-color="#13866a">Изумрудный</option><option value="blue" data-color="#3078d6">Синий</option><option value="violet" data-color="#8b51cf">Фиолетовый</option><option value="pink" data-color="#ce4f9b">Розовый</option><option value="orange" data-color="#e37826">Оранжевый</option><option value="red" data-color="#d24955">Красный</option><option value="custom" data-color="">Собственный цвет</option></select></label>
+              <label for="personalColor" id="personalColorField" hidden>Собственный цвет<input class="field" id="personalColor" type="color" value="#13866a"></label>
+              <label for="personalDensity">Плотность<select class="field" id="personalDensity" data-personal="density">
+                <option value="compact">Компактная</option><option value="normal">Обычная</option><option value="spacious">Просторная</option>
+              </select></label>
+              <label for="personalShape">Скругление карточек<select class="field" id="personalShape" data-personal="shape">
+                <option value="">Как в стиле</option><option value="sharp">Строгое</option><option value="medium">Среднее</option><option value="soft">Мягкое</option>
+              </select></label>
+              <label class="custom-check"><input id="personalMotion" data-personal="motion" type="checkbox" aria-describedby="personalMotionNote"> Анимации</label>
+              <small id="personalMotionNote">Системное уменьшение движения всегда учитывается.</small>
+            </div>
+            <figure class="custom-preview">
+              <figcaption>Предпросмотр</figcaption>
+              <div class="preview-panel"><strong>План на сегодня</strong><p>Математика · 25 мин</p><span class="btn btn-primary">Начать фокус</span></div>
+            </figure>
+          </details>
+          <details class="custom-group">
+            <summary>Блоки главной</summary>
+            <ul class="home-order" id="homeOrder">
+              <li data-order-row="summary">
+                <label class="custom-check"><input type="checkbox" data-home-visible="summary"><span>Сводка дня<small>Вне главной: Прогресс</small></span></label>
+                <button class="btn" type="button" data-home-move="summary" data-step="-1" aria-label="Выше: Сводка дня">↑</button>
+                <button class="btn" type="button" data-home-move="summary" data-step="1" aria-label="Ниже: Сводка дня">↓</button>
+              </li>
+              <li data-order-row="deadline">
+                <label class="custom-check"><input type="checkbox" data-home-visible="deadline"><span>Главный дедлайн<small>Вне главной: Задачи</small></span></label>
+                <button class="btn" type="button" data-home-move="deadline" data-step="-1" aria-label="Выше: Главный дедлайн">↑</button>
+                <button class="btn" type="button" data-home-move="deadline" data-step="1" aria-label="Ниже: Главный дедлайн">↓</button>
+              </li>
+              <li data-order-row="recommend">
+                <label class="custom-check"><input type="checkbox" data-home-visible="recommend"><span>Рекомендация<small>Вне главной: Помощник</small></span></label>
+                <button class="btn" type="button" data-home-move="recommend" data-step="-1" aria-label="Выше: Рекомендация">↑</button>
+                <button class="btn" type="button" data-home-move="recommend" data-step="1" aria-label="Ниже: Рекомендация">↓</button>
+              </li>
+              <li data-order-row="plan">
+                <label class="custom-check"><input type="checkbox" data-home-visible="plan"><span>Дневной план<small>Вне главной: Задачи</small></span></label>
+                <button class="btn" type="button" data-home-move="plan" data-step="-1" aria-label="Выше: Дневной план">↑</button>
+                <button class="btn" type="button" data-home-move="plan" data-step="1" aria-label="Ниже: Дневной план">↓</button>
+              </li>
+            </ul>
+          </details>
+          <button type="button" class="btn" id="resetPersonal">Сбросить персонализацию</button>
           <button type="button" class="btn" id="resetAppearance">Вернуть Dark Premium</button>
         </section>
         <h2>Данные</h2>
@@ -1359,6 +1450,103 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           transact(() => change(event, input), guardTimer);
         });
       }
+      const homeKeys = ['summary','deadline','recommend','plan'];
+      const homeNodes = new Map([...document.querySelectorAll('[data-home-block]')].map(node => [node.dataset.homeBlock,node]));
+      const homeRows = new Map([...document.querySelectorAll('[data-order-row]')].map(node => [node.dataset.orderRow,node]));
+      const accentOverrides = ['--accent','--accent-hover','--accent-soft','--accent-ink','--on-accent','--on-accent-hover'];
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      function personalOptions() {
+        const saved = state.personal || {};
+        const order = Array.isArray(saved.order) ? saved.order.filter(key => homeKeys.includes(key)) : [];
+        return {
+          accent: [...$('#personalAccent').options].some(option => option.value === saved.accent) ? saved.accent : '',
+          color: /^#[0-9a-f]{6}$/i.test(saved.color || '') ? saved.color : '#13866a',
+          density: ['compact','normal','spacious'].includes(saved.density) ? saved.density : 'normal',
+          shape: ['sharp','medium','soft'].includes(saved.shape) ? saved.shape : '',
+          motion: saved.motion !== false,
+          order: [...new Set([...order,...homeKeys])],
+          hidden: Array.isArray(saved.hidden) ? saved.hidden.filter(key => homeKeys.includes(key)) : []
+        };
+      }
+      function contrast(first, second) {
+        const luminance = rgb => rgb.map(channel => {
+          const value = channel/255;
+          return value <= .04045 ? value/12.92 : ((value+.055)/1.055)**2.4;
+        }).reduce((sum,value,i) => sum + value*[.2126,.7152,.0722][i],0);
+        const a = luminance(first), b = luminance(second);
+        return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+      }
+      function renderAccent(personal) {
+        const root = document.documentElement;
+        accentOverrides.forEach(token => root.style.removeProperty(token));
+        if (!personal.accent) return;
+        const color = personal.accent === 'custom' ? personal.color
+          : $('#personalAccent').selectedOptions[0].dataset.color;
+        const channels = hex => hex.match(/[0-9a-f]{2}/gi).map(pair => parseInt(pair,16));
+        const css = rgb => 'rgb('+rgb.join(',')+')';
+        const blend = (first,second,ratio) => first.map((value,i) => Math.round(value+(second[i]-value)*ratio));
+        const dark = root.dataset.theme === 'dark';
+        const target = dark ? [255,255,255] : [0,0,0];
+        const styles = getComputedStyle(root);
+        const surfaces = ['--bg','--surface','--surface-raised','--surface-soft'].map(token => channels(styles.getPropertyValue(token).trim()));
+        const proposed = channels(color);
+        let accent = proposed;
+        for (let percent = 0; percent <= 20; percent++) {
+          accent = blend(proposed,target,percent/20);
+          if (surfaces.every(surface => contrast(accent,surface) >= 4.5)) break;
+        }
+        const hover = blend(accent,target,.12);
+        const foreground = rgb => contrast(rgb,[0,0,0]) >= contrast(rgb,[255,255,255]) ? '#000' : '#fff';
+        const values = [css(accent), css(hover), 'color-mix(in srgb,var(--accent) 15%,var(--surface))',
+          css(blend(accent,target,.24)), foreground(accent), foreground(hover)];
+        accentOverrides.forEach((token,index) => root.style.setProperty(token,values[index]));
+      }
+      function renderHomeBlocks(personal) {
+        const home = $('#homeBlocks'), orderList = $('#homeOrder');
+        const active = document.activeElement;
+        personal.order.forEach((key,index) => {
+          const extra = $('[data-home-extra="'+key+'"]');
+          const node = homeNodes.get(key), row = homeRows.get(key);
+          const hidden = personal.hidden.includes(key);
+          extra.hidden = !hidden;
+          if (hidden && node.parentElement !== extra) extra.append(node);
+          if (orderList.children[index] !== row) orderList.insertBefore(row,orderList.children[index] || null);
+          row.querySelector('input').checked = !hidden;
+          row.querySelector('[data-step="-1"]').disabled = index === 0;
+          row.querySelector('[data-step="1"]').disabled = index === personal.order.length-1;
+        });
+        const visible = personal.order.filter(key => !personal.hidden.includes(key));
+        visible.forEach((key,index) => {
+          const node = homeNodes.get(key);
+          if (home.children[index] !== node) home.insertBefore(node,home.children[index] || null);
+        });
+        $('#homeEmpty').hidden = visible.length > 0;
+        if (orderList.contains(active) && document.activeElement !== active) {
+          (active.disabled ? active.closest('li').querySelector('input') : active).focus();
+        }
+      }
+      function renderPersonal() {
+        const options = personalOptions();
+        const root = document.documentElement;
+        root.dataset.density = options.density;
+        root.dataset.motion = options.motion ? 'on' : 'off';
+        if (options.shape) root.dataset.cardShape = options.shape;
+        else delete root.dataset.cardShape;
+        document.querySelectorAll('[data-personal]').forEach(control => {
+          if (control.type === 'checkbox') control.checked = options[control.dataset.personal];
+          else control.value = options[control.dataset.personal];
+        });
+        $('#personalColor').value = options.color;
+        $('#personalColorField').hidden = options.accent !== 'custom';
+        renderAccent(options);
+        renderHomeBlocks(options);
+      }
+      function updatePersonal(change) {
+        const options = personalOptions();
+        change(options);
+        state.personal = options;
+        persist(); renderPersonal();
+      }
       function renderAppearance() {
         const mode = themeModes.includes(state.theme) ? state.theme : 'dark';
         const design = designs.includes(state.design) ? state.design : 'premium';
@@ -1369,6 +1557,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         $('#design-'+design).checked = true;
         const themeMeta = document.querySelector('meta[name="theme-color"]');
         if (themeMeta) themeMeta.content = getComputedStyle(root).getPropertyValue('--bg').trim();
+        renderPersonal();
       }
       renderAppearance();
       systemTheme.addEventListener('change', () => {
@@ -1382,6 +1571,36 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
           persist();
           renderAppearance();
         });
+      });
+      document.querySelectorAll('[data-personal]').forEach(control => {
+        onWrite(control, 'change', (_, selection) => updatePersonal(options => {
+          options[control.dataset.personal] = control.type === 'checkbox' ? selection.checked : selection.value;
+        }));
+      });
+      $('#personalColor').addEventListener('input', event => {
+        const current = personalOptions();
+        if (current.accent === 'custom') renderAccent({...current,color:event.target.value});
+      });
+      onWrite($('#personalColor'), 'change', (_, selection) => updatePersonal(options => { options.color = selection.value; }));
+      document.querySelectorAll('[data-home-visible]').forEach(control => {
+        onWrite(control, 'change', (_, {checked}) => updatePersonal(options => {
+          const key = control.dataset.homeVisible;
+          options.hidden = options.hidden.filter(item => item !== key);
+          if (!checked) options.hidden.push(key);
+        }));
+      });
+      document.querySelectorAll('[data-home-move]').forEach(button => {
+        onWrite(button, 'click', () => updatePersonal(options => {
+          const index = options.order.indexOf(button.dataset.homeMove);
+          const next = index+Number(button.dataset.step);
+          if (index >= 0 && next >= 0 && next < options.order.length) {
+            [options.order[index],options.order[next]] = [options.order[next],options.order[index]];
+          }
+        }));
+      });
+      onWrite($('#resetPersonal'), 'click', () => {
+        state.personal = null;
+        persist(); renderPersonal();
       });
       onWrite($('#resetAppearance'), 'click', () => {
         state.design = 'premium';
@@ -1427,10 +1646,12 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         showScreen(({focusSection:'focus', tasksSection:'tasks'})[hash] || hash, false);
       }
       function reveal(target, focus = false) {
+        const extra = target.closest('[data-home-extra]');
+        if (extra) extra.open = true;
         const screen = target.closest('[data-screen]');
         if (screen) showScreen(screen.dataset.screen);
         if (focus) target.focus();
-        else target.scrollIntoView({block:'center'});
+        else target.scrollIntoView({block:'center', behavior: reducedMotion.matches || state.personal?.motion === false ? 'instant' : 'auto'});
       }
       routeLinks.forEach(link => link.addEventListener('click', event => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -1455,7 +1676,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
       onWrite(eventDate, 'change', (_, {value}) => { state.eventDate = value; persist(); updateCountdown(); renderAssistant(); });
       $('#addDeadline').addEventListener('click', () => {
         const target = eventName.value.trim() ? eventDate : eventName;
-        target.focus(); target.scrollIntoView({ behavior:'smooth', block:'center' });
+        reveal(target, true);
       });
 
       function updateCountdown() {
