@@ -256,9 +256,9 @@ input[type=date] {
   grid-template-rows:224px auto auto; align-items:center; column-gap:26px; row-gap:10px;
   padding:22px 8px 0;
 }
-.modes { grid-column:1; grid-row:1; justify-self:end; align-self:start; display:flex; gap:3px; padding:4px; background:var(--surface-soft); border:1px solid var(--line); border-radius:11px; }
+.modes { max-width:100%; min-width:0; grid-column:1; grid-row:1; justify-self:end; align-self:start; display:flex; gap:3px; padding:4px; background:var(--surface-soft); border:1px solid var(--line); border-radius:11px; }
 .mode-btn {
-  min-height:34px; border:0; border-radius:8px; padding:7px 11px; color:var(--muted);
+  min-width:0; overflow-wrap:anywhere; min-height:34px; border:0; border-radius:8px; padding:7px 11px; color:var(--muted);
   background:transparent; cursor:pointer; font-size:11px; font-weight:650;
   transition:color .18s ease,background .18s ease,transform .18s ease;
 }
@@ -270,7 +270,7 @@ input[type=date] {
   width:min(100%,250px); display:grid; grid-template-columns:1fr; gap:7px; margin:0;
 }
 .duration-setting {
-  display:grid; grid-template-columns:minmax(0,1fr) 72px; align-items:center; gap:8px;
+  display:grid; grid-template-columns:minmax(0,1fr) min(72px,46%); align-items:center; gap:8px;
   padding:6px 8px; border:1px solid var(--line); border-radius:10px; background:var(--surface-raised);
 }
 .duration-setting label { color:var(--muted); font-size:10px; font-weight:600; }
@@ -281,13 +281,13 @@ input[type=date] {
 .duration-input:focus { border-color:var(--accent); outline:0; box-shadow:0 0 0 3px var(--accent-soft); }
 .duration-input:disabled { opacity:.5; cursor:not-allowed; }
 .clock {
-  --progress:100%; grid-column:2; grid-row:1; width:210px; aspect-ratio:1; border-radius:50%;
+  --progress:100%; max-width:100%; container-type:inline-size; grid-column:2; grid-row:1; width:210px; aspect-ratio:1; border-radius:50%;
   display:grid; place-items:center; position:relative; justify-self:center;
   background:conic-gradient(var(--accent) var(--progress),var(--surface-soft) 0);
   transition:background .25s linear;
 }
 .clock::before { content:""; position:absolute; inset:5px; border:1px solid var(--line); border-radius:50%; background:var(--surface); }
-.clock-inner { position:relative; text-align:center; }
+.clock-inner { position:relative; width:100%; min-width:0; text-align:center; }
 .timer-time { display:block; color:var(--text); font-size:53px; letter-spacing:-.075em; font-weight:660; line-height:1; font-variant-numeric:tabular-nums; }
 .timer-caption { display:block; margin-top:9px; color:var(--muted); font-size:9px; font-weight:680; letter-spacing:.12em; text-transform:uppercase; }
 .timer-actions { grid-column:1/-1; grid-row:2; display:flex; justify-content:center; flex-wrap:wrap; gap:8px; }
@@ -455,10 +455,10 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
   .deadline { grid-template-columns:minmax(0,1fr); gap:15px; }
   .countdown { justify-content:flex-start; }
   .deadline-empty { min-width:0; padding:12px 0 0; border-left:0; border-top:1px solid var(--line); }
-  .timer-wrap { grid-template-columns:1fr; grid-template-rows:auto; justify-items:center; gap:12px; padding-top:18px; }
+  .timer-wrap { grid-template-columns:minmax(0,1fr); grid-template-rows:auto; justify-items:center; gap:12px; padding-top:18px; }
   .modes,.timer-settings,.clock,.timer-actions,.timer-note { grid-column:1; grid-row:auto; justify-self:center; }
   .modes { align-self:auto; }
-  .timer-settings { width:min(100%,360px); grid-template-columns:1fr 1fr; }
+  .timer-settings { width:min(100%,360px); grid-template-columns:repeat(2,minmax(0,1fr)); }
   .clock { width:224px; }
   .task-form { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .task-subject { grid-column:1; }
@@ -616,9 +616,12 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
 .assistant[open] .assistant-chevron { transform:rotate(180deg); }
 .assistant-content { padding:0 0 15px; }
 .assistant-content p { margin:2px 0 10px; color:var(--text-secondary); overflow-wrap:anywhere; }
-.assistant-query { margin-top:12px; padding-top:12px; border-top:1px solid var(--line); display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; }
+.assistant-query { margin-top:12px; padding-top:12px; border-top:1px solid var(--line); display:grid; grid-template-columns:minmax(0,1fr); gap:6px; position:relative; }
 .assistant-query label { font-size:13px; font-weight:650; }
-.assistant-query select { min-width:0; max-width:100%; width:auto; }
+.assistant-query select { appearance:none; min-width:0; max-width:100%; width:100%; padding-right:32px; text-overflow:ellipsis; overflow:hidden; }
+.assistant-query::after { content:""; position:absolute; bottom:17px; right:14px; width:7px; height:7px; border:solid var(--muted); border-width:0 1.5px 1.5px 0; transform:rotate(45deg); pointer-events:none; }
+.assistant .btn { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+.assistant-mark { flex:none; }
 .assistant-answer { margin-top:10px; }
 @media(max-width:600px) {
   .assistant-query select { width:100%; font-size:16px; }
@@ -635,9 +638,12 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
 .adaptive p { font-size:13px; }
 
 /* The same screen nodes stay mounted while navigation hides inactive screens. */
-.shell { display:grid; grid-template-columns:154px minmax(0,1fr); gap:22px 24px; align-items:start; }
+.shell { display:grid; min-height:100vh; min-height:100svh; grid-template-columns:154px minmax(0,1fr); grid-template-rows:auto 1fr; gap:22px 24px; align-items:start; }
 .topbar { grid-column:1/-1; }
 .app-screen { grid-column:2; grid-row:2; min-width:0; }
+.app-screen[data-screen="focus"],.app-screen[data-screen="assistant"] { display:grid; align-self:stretch; grid-template-columns:minmax(0,1fr); }
+#assistant { margin-bottom:0; }
+.clock .timer-time { font-size:min(53px, calc(146cqw / var(--timer-length,5))); }
 .nav-dock { grid-column:1; grid-row:2; position:sticky; top:max(12px,env(safe-area-inset-top,0px)); min-width:0; }
 .app-nav { display:grid; gap:4px; margin:0; padding:6px; border:1px solid var(--line); background:var(--surface); border-radius:var(--radius-lg); }
 .nav-link { justify-content:flex-start; border-radius:var(--radius-sm); }
@@ -652,9 +658,10 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
 .settings-card .theme-toggle { width:auto; padding:0 12px; }
 .settings-card .theme-toggle .theme-label { position:static; width:auto; height:auto; clip:auto; }
 @media (max-width:760px) {
-  .shell { display:block; padding-bottom:calc(80px + env(safe-area-inset-bottom,0px)); }
+  .shell { display:flex; flex-direction:column; align-items:stretch; gap:0; padding-bottom:calc(80px + env(safe-area-inset-bottom,0px)); }
   .shell.has-mini-timer { padding-bottom:calc(130px + env(safe-area-inset-bottom,0px)); }
   .topbar { margin-bottom:16px; }
+  .app-screen { flex:1 0 auto; }
   .nav-dock { position:fixed; z-index:5; inset:auto 0 0; padding:4px max(5px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(5px,env(safe-area-inset-left,0px)); background:var(--surface); border-top:1px solid var(--line); }
   .app-nav { grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; padding:0; border:0; border-radius:0; }
   .nav-link { justify-content:center; flex-direction:column; gap:3px; min-height:51px; padding:4px 0; font-size:10px; }
@@ -1098,7 +1105,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         });
         if (push) history.pushState(null, '', '#' + currentScreen);
         updateMiniTimer();
-        window.scrollTo({top:0, behavior:'instant'});
+        window.scrollTo({top:0, left:0, behavior:'instant'});
       }
       function showLocation() {
         const hash = location.hash.slice(1);
@@ -1947,6 +1954,7 @@ dialog[open] { animation:dialog-enter .17s ease-out; }
         const shownSeconds = Math.ceil(remaining);
         const mins = Math.floor(shownSeconds / 60), secs = shownSeconds % 60;
         display.textContent = `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+        ring.style.setProperty('--timer-length', display.textContent.length);
         updateMiniTimer();
         const progress = Math.max(0, Math.min(100, remaining / durationSeconds(mode) * 100));
         ring.style.setProperty('--progress', `${progress}%`);
