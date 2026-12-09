@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 62" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="depth" x1="0%" y1="0%" x2="95%" y2="100%"><stop stop-color="#38136e" stop-opacity=".08"/><stop offset=".6" stop-color="#2574bc" stop-opacity=".44"/><stop offset="1" stop-color="#8bddff" stop-opacity=".58"/></linearGradient>
+    <linearGradient id="rim"><stop stop-color="#9d62ff" stop-opacity="0"/><stop offset=".42" stop-color="#7a89ee" stop-opacity=".55"/><stop offset=".78" stop-color="#7ddaff"/><stop offset="1" stop-color="#e0f6ff"/></linearGradient>
+  </defs>
+  <path d="M22 62 47 39h20L96 4v58z" fill="url(#depth)"/>
+  <path d="M44 62 61 48h14L96 24v38z" fill="#462d8e" fill-opacity=".37"/>
+  <g fill="none" stroke="url(#rim)" stroke-linejoin="round"><path d="m22 62 25-23h20L96 4" stroke-width="1.15"/><path d="m36 62 19-16h18l23-28m-42 44 14-9h13l15-18" stroke-width=".66"/><path d="M73 33 83 21h5l8-10" stroke-width=".72"/></g>
+  <path d="M70 39h4l5-6m2 20h4l5-6" fill="none" stroke="#90eaff" stroke-width="1" opacity=".8"/>
+  <circle cx="67" cy="39" r="1.65" fill="#e1faff"/>
+  <circle cx="81" cy="53" r="1.2" fill="#c6dfff"/>
+</svg>

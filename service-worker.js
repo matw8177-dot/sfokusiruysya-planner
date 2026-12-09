@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sfokusiruysya-pwa-v38';
+const CACHE_NAME = 'sfokusiruysya-pwa-v39';
 const APP_FILES = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const APP_FILES = [
   './themes/neon-pro/platform.svg',
   './themes/neon-pro/reactor-energy.svg',
   './themes/neon-pro/reactor.svg',
+  './themes/neon-pro/stat-corner.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png'

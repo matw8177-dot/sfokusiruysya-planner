@@ -5,16 +5,21 @@
     <linearGradient id="right" x1="0%" y1="100%" x2="100%" y2="11%"><stop stop-color="#f02aff" stop-opacity=".49"/><stop offset=".54" stop-color="#423efc" stop-opacity=".14"/><stop offset="1" stop-color="#31daff" stop-opacity=".53"/></linearGradient>
     <linearGradient id="rim"><stop stop-color="#ec7cff"/><stop offset=".4" stop-color="#a88fff"/><stop offset=".7" stop-color="#529fff"/><stop offset="1" stop-color="#96f8ff"/></linearGradient>
     <radialGradient id="flare"><stop stop-color="#ecf8ff"/><stop offset=".16" stop-color="#5aebff" stop-opacity=".85"/><stop offset=".42" stop-color="#436cff" stop-opacity=".28"/><stop offset="1" stop-color="#4a36fd" stop-opacity="0"/></radialGradient>
+    <linearGradient id="face-glint" x1="0%" y1="28%" x2="100%" y2="69%"><stop stop-color="#273eff" stop-opacity="0"/><stop offset=".41" stop-color="#b39bff" stop-opacity=".07"/><stop offset=".63" stop-color="#c1ebff" stop-opacity=".46"/><stop offset=".83" stop-color="#9fe7ff" stop-opacity=".13"/><stop offset="1" stop-color="#47c8ff" stop-opacity="0"/></linearGradient>
     <filter id="edge-glow" x="-40%" y="-70%" width="180%" height="240%"><feGaussianBlur stdDeviation="2.6"/></filter>
     <g id="cube">
-      <path d="M0-29 58-10 52 42 0 65-55 36-59-11z" fill="none" stroke="#7863ff" stroke-width="4" opacity=".46" filter="url(#edge-glow)"/>
+      <path d="M0-29 58-10 52 42 0 65-55 36-59-11z" fill="none" stroke="#7863ff" stroke-width="4.3" opacity=".55" filter="url(#edge-glow)"/>
       <path d="M0-29 58-10 0 13-59-11z" fill="url(#top)" stroke="url(#rim)" stroke-width="1.15"/>
       <path d="M-59-11 0 13 0 65-55 36z" fill="url(#left)" stroke="url(#rim)" stroke-width="1.1"/>
       <path d="M0 13 58-10 52 42 0 65z" fill="url(#right)" stroke="url(#rim)" stroke-width="1.2"/>
+      <path d="M-59-11 0 13 0 19-57-4zM0 13 58-10 57-3 0 20zM1 54l52-24-1 8L1 62z" fill="url(#face-glint)"/>
+      <path d="M-27 4 1 16 31 5l-29 5zM4 23l44-19 1 3-44 20z" fill="url(#face-glint)"/>
       <path d="M0-29v51l52 20m-107-6 55-14m0-47 4 42m-49-25 47 17 42-16" fill="none" stroke="#a0c5ff" stroke-width=".76" opacity=".57"/>
       <path d="M-54-9l50 23 4 48M5 11 56-9M4 62l48-21" fill="none" stroke="#f5dcff" stroke-width=".7" opacity=".81"/>
       <path d="M-48 21l17 8m13 7 12 6m16-13 13-5m7-5 18-7M-19-20l24-4m9 7 20 6" fill="none" stroke="#beeaff" stroke-width=".52" opacity=".66"/>
-      <circle cx="0" cy="13" r="13" fill="url(#flare)"/>
+      <circle cx="0" cy="13" r="14" fill="url(#flare)"/>
+      <ellipse cx="51" cy="-8" rx="12" ry="6" fill="url(#flare)" opacity=".69" transform="rotate(-21 51 -8)"/>
+      <path d="M0 13l38-15m-38 15-43-17m43 18v38" fill="none" stroke="#eefcff" stroke-width=".51" opacity=".68"/>
     </g>
   </defs>
   <use href="#cube" transform="translate(126 30) scale(.52)" opacity=".77"/>

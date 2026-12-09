@@ -32,7 +32,15 @@
     radial-gradient(ellipse at 104% 111%,#571871b3,transparent 45%),linear-gradient(155deg,#17182c,#0b0c1a 56%,#13112b);
   --pro-facet:radial-gradient(ellipse at 0% 3%,#69bfec66,transparent 42%),
     radial-gradient(ellipse at 102% 100%,#ac40da69,transparent 49%),linear-gradient(147deg,#262441,#101022 55%,#19132c);
-  --pro-outline:linear-gradient(132deg,#67d7ff,#6c63a2 20%,#6851a2 58%,#e880f9 84%,#7255af);
+  --pro-outline:radial-gradient(ellipse at 9% 1%,#c2faff,transparent 23%),
+    radial-gradient(ellipse at 95% 100%,#ffb0fa,transparent 28%),
+    linear-gradient(132deg,#61d7ff,#584c85 25%,#645197 61%,#d16df6 87%,#7850a4);
+  --pro-edge-light:inset 4px 5px 13px -7px #3ecbffa3,inset -4px -5px 13px -6px #f648e991;
+  --pro-prism-glint:radial-gradient(ellipse at 24% -5%,#fdf1ffed,transparent 42%),
+    radial-gradient(ellipse at 79% 107%,#ffd1faf0,transparent 38%),
+    linear-gradient(144deg,transparent 28%,#eccfff62 36%,transparent 42% 73%,#f9b9ff66 79%,transparent 85%);
+  --pro-start-fill:linear-gradient(151deg,#752bc7,color-mix(in srgb,var(--accent) 25%,#4c1266) 53%,#bc19da);
+  --pro-copy-halo:#090a1b;
   --pro-action:radial-gradient(ellipse at 52% 120%,#fff5ffb3,transparent 51%),
     radial-gradient(ellipse at 50% -23%,#ffc6fa,transparent 60%),
     linear-gradient(160deg,#c733ea,var(--accent) 53%,#bc08aa 75%,#f95de6);
@@ -72,7 +80,15 @@
     radial-gradient(ellipse at 105% 112%,#dab8f0,transparent 54%),linear-gradient(155deg,#fcfaff,#eee6fa);
   --pro-facet:radial-gradient(ellipse at 9% 0%,#bbe7fd,transparent 51%),
     radial-gradient(ellipse at 102% 100%,#dbbbf3,transparent 53%),linear-gradient(147deg,#fff,#eee5fa 57%,#e5daf5);
-  --pro-outline:linear-gradient(132deg,#598bca,#b092d6 23%,#9a77c4 58%,#bd59bb 84%,#b58ad9);
+  --pro-outline:radial-gradient(ellipse at 9% 1%,#789fdb,transparent 28%),
+    radial-gradient(ellipse at 95% 100%,#cd6bc9,transparent 30%),
+    linear-gradient(132deg,#598bca,#b092d6 23%,#9a77c4 58%,#bd59bb 84%,#b58ad9);
+  --pro-edge-light:inset 4px 5px 13px -7px #429dff6a,inset -4px -5px 13px -6px #d344d571;
+  --pro-prism-glint:radial-gradient(ellipse at 24% -13%,#ffcffaac,transparent 49%),
+    radial-gradient(ellipse at 81% 117%,#f395eeb8,transparent 44%),
+    linear-gradient(144deg,transparent 28%,#ffb5fd2e 36%,transparent 42% 73%,#f9b9ff55 79%,transparent 85%);
+  --pro-start-fill:var(--pro-action);
+  --pro-copy-halo:#f2ecff;
   --pro-action:radial-gradient(ellipse at 50% -40%,#fd9bfa81,transparent 70%),
     linear-gradient(156deg,#691dac,var(--accent) 66%,#701274);
   --pro-shadow:inset 0 1px 1px #fffd,inset 0 -3px 9px #b992e33e,0 3px 16px #39246f22;
@@ -103,7 +119,7 @@
 }
 :root[data-design="neon-pro"] :is(.deadline,.smart-focus-card,.task-item,.analytics-stat,.assistant-feature,.lime-metric,.adaptive.card)::before {
   content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; clip-path:var(--pro-panel);
-  background:var(--pro-surface); box-shadow:var(--pro-shadow);
+  background:var(--pro-surface); box-shadow:var(--pro-edge-light),var(--pro-shadow);
 }
 :root[data-design="neon-pro"] :is(.analytics-stat,.lime-metric,.task-item:nth-child(even))::before { background:var(--pro-facet); }
 :root[data-design="neon-pro"] :is(.deadline,.assistant-feature):focus-within,
@@ -133,15 +149,19 @@
 :root[data-design="neon-pro"] .app-nav .nav-link::before {
   content:""; pointer-events:none; position:absolute; z-index:-1; inset:0; clip-path:var(--pro-hex);
   opacity:0; transition:opacity var(--motion-time) var(--motion-ease);
-  background:linear-gradient(145deg,#8defff,#955cff 49%,#ff69e8 74%,#f8bcff);
+  background:radial-gradient(ellipse at 24% 0%,#dfffff,transparent 32%),
+    radial-gradient(ellipse at 70% 102%,#fff0ff,transparent 33%),
+    linear-gradient(145deg,#5edcfc,#8760d8 48%,#ff69e8 79%,#f8bcff);
 }
 :root[data-design="neon-pro"] .app-nav .nav-link::after {
   content:""; pointer-events:none; position:absolute; z-index:-1; inset:1px; clip-path:var(--pro-hex);
   opacity:0; transition:opacity var(--motion-time) var(--motion-ease);
-  background:radial-gradient(ellipse at 50% 116%,#ff39e6,transparent 63%),
-    radial-gradient(ellipse at 40% -25%,#8d7bff,transparent 72%),linear-gradient(151deg,#251450,#2c124a);
+  background:radial-gradient(ellipse at 49% 114%,#ff59eca0,transparent 58%),
+    radial-gradient(ellipse at 40% -21%,#75b9ffbe,transparent 53%),
+    linear-gradient(148deg,transparent 24%,#adc0ff4d 31%,transparent 37% 73%,#f99eff3f 78%,transparent 85%),
+    linear-gradient(151deg,#392169,#1e123e 54%,#630a72);
 }
-:root[data-design="neon-pro"] .app-nav .nav-link.active { color:#fff; }
+:root[data-design="neon-pro"] .app-nav .nav-link.active { color:#fff; filter:drop-shadow(0 0 5px #b74def83); }
 :root[data-design="neon-pro"] .app-nav .nav-link.active::before,
 :root[data-design="neon-pro"] .app-nav .nav-link.active::after { opacity:1; }
 :root[data-design="neon-pro"] .app-nav .nav-link.active svg { filter:drop-shadow(0 0 5px #ff69efb5); }
@@ -154,13 +174,15 @@
 :root[data-design="neon-pro"] .page-intro h1 { font-size:clamp(30px,7vw,42px); }
 :root[data-design="neon-pro"] #todaySummary { font-size:12px; }
 :root[data-design="neon-pro"] .deadline {
-  --pro-outline:linear-gradient(122deg,#47ddff,#203477 34%,#9b42ec 78%,#ff55e1);
+  --pro-outline:radial-gradient(ellipse at 5% 13%,#a7f8ff,transparent 34%),
+    radial-gradient(ellipse at 98% 90%,#ff8cec,transparent 32%),
+    linear-gradient(122deg,#47ddff,#203477 34%,#9b42ec 78%,#ff55e1);
 }
 :root[data-design="neon-pro"] .deadline::before {
   inset:0; width:auto;
   background:radial-gradient(ellipse at 90% 92%,#a520b45c,transparent 47%),
     radial-gradient(ellipse at 3% 12%,#2461bf4f,transparent 47%),var(--pro-surface);
-  box-shadow:inset 4px 0 11px #367eef67,inset -3px -3px 14px #f139df58;
+  box-shadow:var(--pro-edge-light),inset 4px 0 11px #367eef67,inset -3px -3px 14px #f139df58;
 }
 :root[data-design="neon-pro"] .pro-deadline-art {
   position:absolute; inset:auto 1.75% 4% auto; width:min(29%,140px); height:84%;
@@ -292,7 +314,8 @@
 }
 :root[data-design="neon-pro"] #resetTimer { order:-1; min-width:0; width:56px; height:56px; }
 :root[data-design="neon-pro"] #startPause { width:80px; height:70px; min-width:0; font-size:11px; color:#fff; text-shadow:0 1px 3px #380162; }
-:root[data-theme="dark"][data-design="neon-pro"] #startPause { background-image:radial-gradient(ellipse at 50% 0%,#ee29f0,transparent 52%),linear-gradient(152deg,#8937da,#791085 51%,#e923da); }
+:root[data-design="neon-pro"] #startPause { background-image:var(--pro-prism-glint),var(--pro-start-fill); }
+:root[data-design="neon-pro"] #addTaskHere { background-image:var(--pro-prism-glint),var(--pro-action); }
 :root[data-design="neon-pro"] .timer-actions :is(#startPause,#resetTimer) { border-radius:0; }
 :root[data-design="neon-pro"] .timer-actions #startPause { box-shadow:inset 0 0 12px 3px #ff8bf6ab; }
 :root[data-design="neon-pro"] :is(#startPause,#resetTimer)::before { justify-self:center; font-size:19px; line-height:1.1; }
@@ -308,9 +331,7 @@
 }
 :root[data-design="neon-pro"] .analytics-stat::after {
   content:""; pointer-events:none; position:absolute; z-index:-1; inset:auto 0 0 auto; width:46%; height:51%;
-  clip-path:polygon(22% 100%,51% 58%,70% 58%,100% 0,100% 100%);
-  background:linear-gradient(135deg,transparent 29%,#8c54ff4f 52%,#56ebff 82%,#7b54ea);
-  mask-image:linear-gradient(132deg,transparent,#000);
+  background:url("./neon-pro/stat-corner.svg") bottom right/100% 100% no-repeat;
 }
 :root[data-design="neon-pro"] .analytics-stat:nth-child(even)::after { filter:hue-rotate(75deg); }
 :root[data-design="neon-pro"] .chart-frame:has(.glass-chart-days) .chart-dates { display:none; }
@@ -346,9 +367,12 @@
 :root[data-design="neon-pro"] .glass-assistant-heading { font-size:clamp(19px,5vw,24px); letter-spacing:-.04em; }
 :root[data-design="neon-pro"] .glass-quick-heading { margin-top:14px; font-size:14px; }
 :root[data-design="neon-pro"] .assistant-feature p { color:var(--text-secondary); }
+:root[data-design="neon-pro"] :is(.assistant-feature > :is(h2,p),.deadline .time-unit,.deadline .event-title) {
+  text-shadow:0 1px 3px var(--pro-copy-halo),0 0 6px var(--pro-copy-halo);
+}
 :root[data-design="neon-pro"] .pro-assistant-projector {
   display:block; position:absolute; z-index:-1; pointer-events:none; width:min(46%,210px); height:100%; inset:0 0 auto auto;
-  mask-image:linear-gradient(90deg,transparent,#000 15%);
+  mask-image:linear-gradient(90deg,transparent,#000 25%);
 }
 :root[data-design="neon-pro"] .pro-assistant-projector img { position:absolute; width:100%; }
 :root[data-design="neon-pro"] .pro-assistant-projector .pro-brain { top:3%; right:-1%; }
@@ -409,7 +433,8 @@
   :root[data-design="neon-pro"] .deadline :is(.event-title,.deadline-controls,.countdown) { max-width:76%; }
   :root[data-design="neon-pro"] .deadline .countdown { gap:3px; }
   :root[data-design="neon-pro"] .time-unit { min-width:0; flex:1; }
-  :root[data-design="neon-pro"] .glass-task-footer #addTaskHere { box-shadow:inset 0 0 11px 3px #ffd8fbaf; }
+  :root[data-design="neon-pro"] .glass-task-footer { filter:drop-shadow(0 0 7px #e948e77d); }
+  :root[data-design="neon-pro"] .glass-task-footer #addTaskHere { box-shadow:inset 0 0 9px 2px #ffd8fbaf; }
   :root[data-design="neon-pro"] .tasks-card :is(.section-head,.task-head-actions) { display:contents; }
   :root[data-design="neon-pro"] #taskCount { display:none; }
   :root[data-design="neon-pro"] .nav-dock:has(.nav-link[data-route="tasks"].active) .glass-task-footer {
