@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42">
+  <defs>
+    <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#fff3cd"/><stop offset=".46" stop-color="#d7914b"/><stop offset=".8" stop-color="#a35126"/><stop offset="1" stop-color="#f0be70"/></linearGradient>
+    <linearGradient id="light" x1="0" x2="1" y2="1"><stop stop-color="#fff1d2"/><stop offset=".45" stop-color="#f3c384"/><stop offset="1" stop-color="#b35c28"/></linearGradient>
+    <radialGradient id="shadow"><stop stop-color="#5a2916" stop-opacity=".28"/><stop offset="1" stop-color="#5a2916" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="22" cy="33" rx="18" ry="7" fill="url(#shadow)"/>
+  <path d="M21 31C9 30 4 22 3 12c12 3 16 9 18 19Z" fill="url(#gold)" stroke="#fae2ad" stroke-width=".75"/>
+  <path d="M21 31C16 26 9 21 5 15" fill="none" stroke="#fff0bd" stroke-width=".7"/>
+  <path d="M21 30C13 20 15 13 22 3c7 11 8 19-1 27Z" fill="url(#light)" stroke="#fbebbf" stroke-width=".78"/>
+  <path d="M22 7c1 10 1 16-1 23" fill="none" stroke="#fff4ce" stroke-width=".72"/>
+  <path d="M21 32c3-10 9-16 17-18-1 12-6 18-17 18Z" fill="url(#gold)" stroke="#f8dfa7" stroke-width=".8"/>
+  <path d="M21 32c5-5 11-11 15-15" fill="none" stroke="#ffedb6" stroke-width=".7"/>
+</svg>

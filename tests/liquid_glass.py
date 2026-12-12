@@ -7,6 +7,7 @@ from acceptance import KEY, URL, open_screen
 from appearance import choose, root_attr
 
 ART_COUNTS = {
+    "soft": ("img.soft-art", {"home": 2, "tasks": 1, "focus": 2, "progress": 4, "assistant": 2}),
     "glass": (".glass-art", {"home": 1, "tasks": 0, "focus": 1, "progress": 4, "assistant": 2}),
     "black": (".lux-art", {"home": 1, "tasks": 1, "focus": 1, "progress": 4, "assistant": 1}),
     "neon-pro": ("img.pro-art", {"home": 1, "tasks": 2, "focus": 4, "progress": 0, "assistant": 2}),
@@ -23,13 +24,13 @@ async def check_layout(page, width, design):
         assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth"), route
         art = active.locator(f"{art_selector}:visible")
         await expect(art).to_have_count(count)
-        if design == "neon-pro":
+        if design in ("neon-pro", "soft"):
             await art.evaluate_all("images => Promise.all(images.map(image => image.decode()))")
             assert await art.evaluate_all("""images => images.every(image =>
                 image.naturalWidth > 0 && getComputedStyle(image).pointerEvents === 'none')"""), route
             if route == "tasks":
                 assert await active.evaluate("""screen =>
-                    screen.querySelector('.pro-projector').getBoundingClientRect().top >=
+                    Array.from(screen.querySelectorAll('.pro-projector,.soft-desk')).find(el => el.getClientRects().length).getBoundingClientRect().top >=
                     screen.querySelector('#taskList').getBoundingClientRect().bottom""")
         else:
             assert await art.evaluate_all("""items => items.every(svg =>
@@ -97,7 +98,7 @@ async def scenario(browser, url, width, engine, design):
         await page.locator("#taskForm .add-btn").click()
         await expect(page.locator("#taskList")).to_contain_text("Задача для проверки")
         created = page.locator(".task-item").filter(has_text="Задача для проверки")
-        if design in ("black", "neon-pro"):
+        if design in ("black", "neon-pro", "soft"):
             await page.locator(".task-filter-toggle summary").click()
             await page.locator("#taskStatusFilter").select_option("done")
             await expect(created).to_have_count(0)
@@ -109,7 +110,7 @@ async def scenario(browser, url, width, engine, design):
         await page.locator("#editTaskEstimate").fill("35")
         await page.locator("#taskEditForm button[type=submit]").click()
         await expect(created).to_contain_text("35 мин")
-        if design in ("black", "neon-pro"):
+        if design in ("black", "neon-pro", "soft"):
             await created.locator(".lux-task-actions summary").click()
         await created.locator(".focus-task-btn").click()
 
@@ -118,18 +119,19 @@ async def scenario(browser, url, width, engine, design):
         await page.locator('.mode-btn[data-mode="break"]').click()
         await expect(page.locator("#timerDisplay")).to_have_text("05:00")
         await page.locator('.mode-btn[data-mode="study"]').click()
-        if design == "neon-pro":
+        if design in ("neon-pro", "soft"):
             initial_gradient = await page.locator("#reactorProgress").evaluate("el => getComputedStyle(el).backgroundImage")
         await page.locator("#startPause").click()
         await expect(page.locator("#startPause")).to_have_text("Пауза")
         await page.wait_for_function("parseFloat(document.querySelector('#clockRing').style.getPropertyValue('--progress')) < 100")
-        if design == "neon-pro":
+        if design in ("neon-pro", "soft"):
             await page.wait_for_function("""initial => {
                 const track = getComputedStyle(document.querySelector('#reactorProgress'));
                 return parseFloat(track.getPropertyValue('--progress')) < 100 &&
                     track.backgroundImage.includes('conic-gradient') &&
                     track.backgroundImage !== initial;
             }""", arg=initial_gradient)
+        if design == "neon-pro":
             assert await page.locator(".pro-energy").evaluate("el => getComputedStyle(el).animationName") == "pro-energy"
             await page.emulate_media(reduced_motion="reduce")
             assert await page.locator(".pro-energy").evaluate("el => getComputedStyle(el).animationName") == "none"
@@ -182,6 +184,10 @@ async def scenario(browser, url, width, engine, design):
                     )
                     await open_screen(page, "assistant")
                     await page.locator(".pro-brain").evaluate("image => image.decode()")
+                elif design == "soft":
+                    await page.locator(".soft-clock").evaluate("image => image.decode()")
+                    await open_screen(page, "assistant")
+                    await page.locator(".soft-cat").evaluate("image => image.decode()")
                 else:
                     wave = page.locator(".lux-wave" if design == "black" else ".glass-wave")
                     await expect(wave).to_be_visible()
@@ -192,7 +198,7 @@ async def scenario(browser, url, width, engine, design):
         await choose(page, "design", "lime")
         await root_attr(page, "design", "lime")
         await open_screen(page, "home")
-        await expect(page.locator(":is(.glass-art,.lux-art,.pro-art):visible")).to_have_count(0)
+        await expect(page.locator(":is(.glass-art,.lux-art,.pro-art,.soft-art):visible")).to_have_count(0)
         await expect(page.locator(".lime-home-stats")).to_be_visible()
         assert await page.locator(".lime-home-stats").evaluate("el => !!el.closest('.intro-copy')")
         await open_screen(page, "tasks")

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 952" preserveAspectRatio="xMaxYMin slice">
+  <defs>
+    <filter id="soft"><feGaussianBlur stdDeviation="10"/></filter>
+    <filter id="window"><feGaussianBlur stdDeviation="13"/></filter>
+    <linearGradient id="fade" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#aa8061" stop-opacity="0"/><stop offset=".32" stop-color="#a0775d" stop-opacity=".27"/><stop offset=".82" stop-color="#956648" stop-opacity=".24"/><stop offset="1" stop-color="#a6785a" stop-opacity="0"/></linearGradient>
+  </defs>
+  <g filter="url(#window)" fill="url(#fade)">
+    <path d="M679 84 676 160 157 644 107 616Z"/>
+    <path d="M694 226 695 291 250 722 220 686Z"/>
+    <path d="M676 405 683 447 374 758 353 734Z"/>
+  </g>
+  <g filter="url(#soft)" fill="#8e7359" opacity=".31">
+    <path d="M697 29C614 49 530 141 461 215c-42 45-83 82-147 111l-4-10c59-27 106-71 144-112C531 119 619 44 697 13Z"/>
+    <path d="M596 94c-46 5-81-11-106-44 48-5 81 8 106 44ZM551 148c-39 1-66-12-85-39 40-3 68 13 85 39ZM486 191c-60-1-96 12-115 40 56 10 94-7 115-40ZM462 220c-37-4-78 3-99 21 24 11 70 8 99-21ZM426 249c9 33-14 68-47 82-8-33 10-61 47-82ZM534 143c37-31 81-33 115-16-30 28-68 37-115 16ZM578 105c15-41 56-61 99-57-17 33-55 59-99 57ZM651 57c-37 0-66-22-70-50 37 2 62 18 70 50Z"/>
+  </g>
+</svg>

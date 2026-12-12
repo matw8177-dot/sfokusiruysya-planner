@@ -1,10 +1,22 @@
-const CACHE_NAME = 'sfokusiruysya-pwa-v39';
+const CACHE_NAME = 'sfokusiruysya-pwa-v40';
 const APP_FILES = [
   './',
   './index.html',
   './manifest.webmanifest',
   './themes/liquid-glass.css',
   './themes/black-luxury.css',
+  './themes/soft-aesthetic.css',
+  './themes/soft-aesthetic/books.webp',
+  './themes/soft-aesthetic/cat.webp',
+  './themes/soft-aesthetic/clock.webp',
+  './themes/soft-aesthetic/desk.webp',
+  './themes/soft-aesthetic/layers.svg',
+  './themes/soft-aesthetic/leaf.svg',
+  './themes/soft-aesthetic/sprig-1.svg',
+  './themes/soft-aesthetic/sprig-2.svg',
+  './themes/soft-aesthetic/sprig-3.svg',
+  './themes/soft-aesthetic/sprig-4.svg',
+  './themes/soft-aesthetic/sun-shadows.svg',
   './themes/neon-pro.css',
   './themes/neon-pro/brain.svg',
   './themes/neon-pro/crystal.svg',
